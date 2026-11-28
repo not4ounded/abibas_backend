@@ -1,6 +1,8 @@
 using abibas_back.JWT;
 using abibas_back.JWT.Interfaces;
 using abibas_back.Models;
+using abibas_back.Services.Classes;
+using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -33,6 +35,7 @@ namespace abibas_back
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            builder.Services.AddScoped<ITokenService, TokenService>();
             builder.Services.AddSingleton<IJWTProvider, JwtProvider>();
             builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearerOptions>();
 

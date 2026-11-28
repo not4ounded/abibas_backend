@@ -1,5 +1,6 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
+using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,30 +16,57 @@ namespace abibas_back.Controllers
     public class ProfileController : ControllerBase
     {
         public readonly AppDbContext _context;
+        public readonly ITokenService _tokenService;
 
-        public ProfileController(AppDbContext context)
+        public ProfileController(AppDbContext context, ITokenService tokenService)
         {
             _context = context;
+            _tokenService = tokenService;
+        }
+
+        /// <summary>
+        /// Получение инфы профиля юзера
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<ActionResult<UserProfileResponseDTO>> GetUserProfile()
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            
+            // Проверка, что строка не пуста или не парсится в лонг
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId)) 
+                return Unauthorized("Сессия недействительна");
+
+            var user = await _context.UserItems.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user is null)
+                return NotFound("Пользователь не найден");
+
+            var profileResponse = new UserProfileResponseDTO
+            {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                PhoneNum = user.PhoneNum
+            };
+
+            return Ok(profileResponse);
         }
 
         /// <summary>
         /// апдейт личной инф. юзера
         /// </summary>
         /// <returns></returns>
-        [HttpPut]
-        [Route("edit")]
+        [HttpPut("edit")]
         [Authorize]
-        public async Task<IActionResult> UpdateUser([FromBody] UserPersonalInfoDTO dto)
+        public async Task<IActionResult> UpdateUser([FromBody] UserProfileUpdateDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            long.TryParse(userTokenId, out long userId);
-
-            if (userId == 0) 
-                return NotFound("Пользователь не найден");
-
-            if (await _context.UserItems.AnyAsync(u => u.Email == dto.Email && u.Id != userId))
-                return BadRequest("Этот Email уже используется");
             
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
             var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
             if (user is null) return NotFound("Пользователь не найден");
 
@@ -50,11 +78,12 @@ namespace abibas_back.Controllers
 
             if (emailChanged)
             {
+                if (await _context.UserItems.AnyAsync(u => u.Email == dto.Email && u.Id != userId))
+                    return BadRequest("Этот Email уже используется");
+
                 user.Email = dto.Email;
 
-                var token = await _context.RefreshTokenItems
-                    .Where(u => u.UserId == userId)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsRevoked, p => true));
+                await _tokenService.RemoveAllUserTokensAsync(userId);
 
                 return Ok(new { message = "Данные успешно изменены. Пожалуйста, повторите вход", requiresLogin = emailChanged });
             }
@@ -63,5 +92,27 @@ namespace abibas_back.Controllers
 
             return Ok(new { message = "Данные успешно изменены."});
         }
+
+
+        //[HttpDelete("remove")]
+        //[Authorize]
+        //public async Task<IActionResult> RemoveUser([FromBody] UserProfileDeleteDTO dto)
+        //{
+        //    var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+        //    if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out long userId))
+        //        return Unauthorized("Сессия недействительна");
+
+        //    var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
+        //    if (user is null) return NotFound("Пользователь не найден");
+
+        //    var isVerified = BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash);
+
+        //    if (!isVerified) return BadRequest("Неверный пароль");
+
+        //    await _context.RefreshTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
+        //    await _context.PasswordResetTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
+        //    await _context.
+        //}
     }
 }

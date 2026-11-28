@@ -1,6 +1,7 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.JWT.Interfaces;
 using abibas_back.Models;
+using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -18,11 +19,13 @@ namespace abibas_back.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IJWTProvider _jwtProvider;
+        private readonly ITokenService _tokenService;
 
-        public AuthController(AppDbContext context, IJWTProvider jwtProvider)
+        public AuthController(AppDbContext context, IJWTProvider jwtProvider, ITokenService tokenService)
         {
             _context = context;
             _jwtProvider = jwtProvider;
+            _tokenService = tokenService;
         }
 
         /// <summary>
@@ -159,7 +162,7 @@ namespace abibas_back.Controllers
             if (userItem is null || !BCrypt.Net.BCrypt.Verify(dto.Password, userItem.PasswordHash))
                 return Unauthorized("Неверное имя пользователя или пароль");
 
-            RemoveOldRefreshTokens(userItem);
+            _tokenService.RemoveOldRefreshTokensAsync(userItem);
 
             string tokenString = _jwtProvider.GenerateAccessToken(userItem);
             var refreshToken = _jwtProvider.GenerateRefreshToken(userItem);
@@ -234,7 +237,7 @@ namespace abibas_back.Controllers
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
             resetToken.User.PasswordHash = hashedPassword;
 
-            RemoveOldRefreshTokens(resetToken.User);
+            _tokenService.RemoveOldRefreshTokensAsync(resetToken.User);
 
             string tokenString = _jwtProvider.GenerateAccessToken(resetToken.User);
             var refreshToken = _jwtProvider.GenerateRefreshToken(resetToken.User);
@@ -266,7 +269,7 @@ namespace abibas_back.Controllers
                 return Unauthorized("Недействительный токен");
             }
 
-            RemoveOldRefreshTokens(token.User);
+            _tokenService.RemoveOldRefreshTokensAsync(token.User);
 
             token.IsRevoked = true;
 
@@ -357,16 +360,6 @@ namespace abibas_back.Controllers
                 await _context.SaveChangesAsync();
                 return true;
             }
-        }
-
-        /// <summary>
-        /// м/д удаления невалидных рефреш токенов
-        /// </summary>
-        /// <param name="user">итем пользователя</param>
-        private void RemoveOldRefreshTokens(UserItem user)
-        {
-            var expired = _context.RefreshTokenItems.Where(t => t.UserId == user.Id && (t.IsRevoked || t.ExpirationTime < DateTime.UtcNow));
-            _context.RefreshTokenItems.RemoveRange(expired);
         }
     }
 }
