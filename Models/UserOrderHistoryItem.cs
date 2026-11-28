@@ -5,6 +5,7 @@
     /// </summary>
     public class UserOrderHistoryItem
     {
+        public long Id { get; set; }
         public long UserItemId {  get; set; }
         public UserItem User {  get; set; }
         public long ProductItemId {  get; set; }

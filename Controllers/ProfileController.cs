@@ -57,6 +57,7 @@ namespace abibas_back.Controllers
         /// <summary>
         /// апдейт личной инф. юзера
         /// </summary>
+        /// <param name="dto">DTO с данными профиля</param>
         /// <returns></returns>
         [HttpPut("edit")]
         [Authorize]
@@ -70,7 +71,7 @@ namespace abibas_back.Controllers
             var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
             if (user is null) return NotFound("Пользователь не найден");
 
-            bool emailChanged = user.Email != dto.Email;
+            bool emailChanged = user.Email.ToLower() != dto.Email.ToLower().Trim();
             
             user.FirstName = dto.FirstName;
             user.LastName = dto.LastName;
@@ -78,41 +79,78 @@ namespace abibas_back.Controllers
 
             if (emailChanged)
             {
-                if (await _context.UserItems.AnyAsync(u => u.Email == dto.Email && u.Id != userId))
+                if (await _context.UserItems.AnyAsync(u => u.Email.ToLower() == dto.Email.ToLower() && u.Id != userId))
                     return BadRequest("Этот Email уже используется");
 
-                user.Email = dto.Email;
-
-                await _tokenService.RemoveAllUserTokensAsync(userId);
-
-                return Ok(new { message = "Данные успешно изменены. Пожалуйста, повторите вход", requiresLogin = emailChanged });
+                user.Email = dto.Email.ToLower();
             }
 
-            await _context.SaveChangesAsync();
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                if (emailChanged)
+                    await _tokenService.RemoveAllUserTokensAsync(userId);
 
-            return Ok(new { message = "Данные успешно изменены."});
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+
+            if (emailChanged)
+                return Ok(new { message = "Данные успешно изменены. Пожалуйста, повторите вход", requiresLogin = emailChanged });
+            else
+                return Ok(new { message = "Данные успешно изменены."});
         }
 
+        /// <summary>
+        /// Удаление аккаунта пользователя
+        /// </summary>
+        /// <param name="dto">DTO с паролем для подтверждения удаления</param>
+        /// <returns></returns>
+        [HttpDelete("remove")]
+        [Authorize]
+        public async Task<IActionResult> RemoveUser([FromBody] UserProfileDeleteDTO dto)
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
-        //[HttpDelete("remove")]
-        //[Authorize]
-        //public async Task<IActionResult> RemoveUser([FromBody] UserProfileDeleteDTO dto)
-        //{
-        //    var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out long userId))
+                return Unauthorized("Сессия недействительна");
 
-        //    if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out long userId))
-        //        return Unauthorized("Сессия недействительна");
+            var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user is null) return NotFound("Пользователь не найден");
 
-        //    var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
-        //    if (user is null) return NotFound("Пользователь не найден");
+            var isVerified = BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash);
 
-        //    var isVerified = BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash);
+            if (!isVerified) return BadRequest("Неверный пароль");
 
-        //    if (!isVerified) return BadRequest("Неверный пароль");
+            await using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                // все таблицы в которых есть айди юзера
+                await _context.RefreshTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
+                await _context.PasswordResetTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
+                await _context.UserOrderHistoryItems.Where(i => i.UserItemId == userId).ExecuteDeleteAsync();
+                await _context.PaymentMethods.Where(m => m.UserItemId == userId).ExecuteDeleteAsync();
+                await _context.CommentItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
+                await _context.CheckoutItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
+                await _context.CartItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
 
-        //    await _context.RefreshTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
-        //    await _context.PasswordResetTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
-        //    await _context.
-        //}
+                _context.UserItems.Remove(user);
+
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                return Ok(new { message = "Аккаунт успешно удален" });
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+        }
     }
 }

@@ -391,6 +391,27 @@ namespace abibas_back.Migrations
                     b.ToTable("UserItems");
                 });
 
+            modelBuilder.Entity("abibas_back.Models.UserOrderHistoryItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ProductItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UserItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductItemId");
+
+                    b.HasIndex("UserItemId");
+
+                    b.ToTable("UserOrderHistoryItems");
+                });
+
             modelBuilder.Entity("abibas_back.Models.VerificationCodeItem", b =>
                 {
                     b.Property<long>("Id")
@@ -481,6 +502,25 @@ namespace abibas_back.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.UserOrderHistoryItem", b =>
+                {
+                    b.HasOne("abibas_back.Models.ProductItem", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("abibas_back.Models.UserItem", "User")
+                        .WithMany()
+                        .HasForeignKey("UserItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("abibas_back.Models.CheckoutItem", b =>

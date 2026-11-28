@@ -6,6 +6,8 @@ using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
+using System.Security.Cryptography.Xml;
 using System.Threading.RateLimiting;
 
 namespace abibas_back
@@ -53,7 +55,26 @@ namespace abibas_back
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Вставлять сюда access-токен (без 'Bearer') для авторизации"
+                });
+
+                options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecuritySchemeReference("Bearer", doc),
+                        new List<string>()
+                    }
+                });
+            });
 
             // лимит на запросы по айпи
             builder.Services.AddRateLimiter(options =>

@@ -162,7 +162,7 @@ namespace abibas_back.Controllers
             if (userItem is null || !BCrypt.Net.BCrypt.Verify(dto.Password, userItem.PasswordHash))
                 return Unauthorized("Неверное имя пользователя или пароль");
 
-            _tokenService.RemoveOldRefreshTokensAsync(userItem);
+            await _tokenService.RemoveOldRefreshTokensAsync(userItem);
 
             string tokenString = _jwtProvider.GenerateAccessToken(userItem);
             var refreshToken = _jwtProvider.GenerateRefreshToken(userItem);
@@ -237,7 +237,7 @@ namespace abibas_back.Controllers
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
             resetToken.User.PasswordHash = hashedPassword;
 
-            _tokenService.RemoveOldRefreshTokensAsync(resetToken.User);
+            await _tokenService.RemoveOldRefreshTokensAsync(resetToken.User);
 
             string tokenString = _jwtProvider.GenerateAccessToken(resetToken.User);
             var refreshToken = _jwtProvider.GenerateRefreshToken(resetToken.User);
@@ -269,7 +269,7 @@ namespace abibas_back.Controllers
                 return Unauthorized("Недействительный токен");
             }
 
-            _tokenService.RemoveOldRefreshTokensAsync(token.User);
+            await _tokenService.RemoveOldRefreshTokensAsync(token.User);
 
             token.IsRevoked = true;
 
