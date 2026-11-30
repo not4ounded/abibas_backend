@@ -1,4 +1,5 @@
 ﻿using abibas_back.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
@@ -8,14 +9,14 @@ namespace abibas_back.DTOs
     public class ProductDetailDTO
     {
         public long Id { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
-        public string ShortDescription { get; set; }
-        public int Quantity { get; set; }
+        [Required] public string Title { get; set; }
+        [Required] public string Description { get; set; }
+        [Required] public string ShortDescription { get; set; }
+        public int Quantity { get; set; } = 1;
         public decimal Price { get; set; }
         public double AverageRating { get; set; }
-        public ColorItem Color { get; set; }
-        public Tag CurrentTag { get; set; }
+        public List<ColorItem> Colors { get; set; } = new();
+        public List<Tag> ProductTags { get; set; } = new();
         public List<SizeItem> Sizes { get; set; } = new();
         public List<ProductImageDTO> Images {  get; set; } = new();
         public List<TechnicalDetailDTO> TechnicalDetails { get; set;} = new();

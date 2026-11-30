@@ -10,6 +10,7 @@ namespace abibas_back.Models
         public string? ShortDescription {  get; set; }
         public string? Title { get; set; }
         public decimal Price { get; set; }
+        public double AverageRating { get; set; }
         public List<SizeItem> Sizes { get; set; } = new();
         public List<ColorItem> Colors { get; set; } = new();
         public bool IsFreeShipping {  get; set; }

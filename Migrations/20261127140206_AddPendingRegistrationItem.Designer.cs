@@ -425,7 +425,7 @@ namespace abibas_back.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("abibas_back.Models.UserItem", "User")
+                    b.HasOne("abibas_back.Models.UserItem", "UserRole")
                         .WithMany()
                         .HasForeignKey("UserItemId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -433,18 +433,18 @@ namespace abibas_back.Migrations
 
                     b.Navigation("Product");
 
-                    b.Navigation("User");
+                    b.Navigation("UserRole");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
                 {
-                    b.HasOne("abibas_back.Models.UserItem", "User")
+                    b.HasOne("abibas_back.Models.UserItem", "UserRole")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("UserRole");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductImage", b =>
@@ -460,13 +460,13 @@ namespace abibas_back.Migrations
 
             modelBuilder.Entity("abibas_back.Models.RefreshTokenItem", b =>
                 {
-                    b.HasOne("abibas_back.Models.UserItem", "User")
+                    b.HasOne("abibas_back.Models.UserItem", "UserRole")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("UserRole");
                 });
 
             modelBuilder.Entity("abibas_back.Models.TechnicalDetailItem", b =>

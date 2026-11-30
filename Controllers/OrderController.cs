@@ -2,7 +2,7 @@
 
 namespace abibas_back.Controllers
 {
-    public class OrdersController : ControllerBase
+    public class OrderController : ControllerBase
     {
     }
 }

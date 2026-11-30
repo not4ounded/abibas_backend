@@ -33,9 +33,9 @@ namespace abibas_back.Controllers
         public async Task<ActionResult<UserProfileResponseDTO>> GetUserProfile()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            
+
             // Проверка, что строка не пуста или не парсится в лонг
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId)) 
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
             var user = await _context.UserItems.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);

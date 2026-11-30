@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// User register
+    /// UserRole register
     /// </summary>
     public class UserCompleteRegisterDTO
     {

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
-using System.Security.Cryptography.Xml;
+using NuGet.ProjectModel;
 using System.Threading.RateLimiting;
 
 namespace abibas_back
@@ -98,6 +98,36 @@ namespace abibas_back
             app.UseAuthentication();
             app.UseAuthorization();
 
+            // Создание роли админа с данными в secrets.json
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var cfg = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+                var email = cfg["Admin:Email"]?.Trim().ToLower();
+                var pass = cfg["Admin:Password"]?.Trim();
+
+                if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(pass))
+                {
+                    var admin = await db.UserItems.FirstOrDefaultAsync(i => i.Email == email);
+                    if (admin == null)
+                    {
+                        db.UserItems.Add(new UserItem
+                        {
+                            Email = email,
+                            PasswordHash = BCrypt.Net.BCrypt.HashPassword(pass),
+                            Role = Enums.RoleStatus.AdminRole
+                        });
+
+                        await db.SaveChangesAsync();
+                    }
+                    else if (admin.Role != Enums.RoleStatus.AdminRole)
+                    {
+                        admin.Role = Enums.RoleStatus.AdminRole;
+                        await db.SaveChangesAsync();
+                    }
+                }
+            }
+
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
@@ -113,6 +143,8 @@ namespace abibas_back
 
             app.UseRateLimiter();
             app.MapControllers();
+
+
 
             await app.RunAsync();
         }

@@ -2,7 +2,9 @@
 
 namespace abibas_back.Controllers
 {
-    public class ProductsController : ControllerBase
+    [ApiController]
+    public class HomeController : ControllerBase
     {
+
     }
 }

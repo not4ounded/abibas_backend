@@ -2,6 +2,7 @@
 
 namespace abibas_back.Controllers
 {
+    [ApiController]
     public class CartController : ControllerBase
     {
 

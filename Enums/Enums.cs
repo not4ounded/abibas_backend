@@ -54,6 +54,7 @@
 
     public enum RoleStatus
     {
-        User
+        UserRole = 0,
+        AdminRole = 1
     }
 }
