@@ -40,7 +40,7 @@ namespace abibas_back.Controllers
             if (dto is null)
                 return BadRequest("Некорректные данные. Необходимо заполнить все обязательные поля");
             
-            var item = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Email);
+            var item = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Email || i.PhoneNum == dto.PhoneNum);
 
             if (item is not null)
                 return Ok("Если почта не занята, то код отправлен");

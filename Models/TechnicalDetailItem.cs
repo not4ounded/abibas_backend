@@ -10,7 +10,7 @@ namespace abibas_back.Models
         public long Id { get; set; }
 
         public long ProductItemId {  get; set; }
-        public ProductItem Product { get; set; }
+        public ProductItem Product { get; set; } = null!;
 
         public string Name { get; set; } = null!;
 

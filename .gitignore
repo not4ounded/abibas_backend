@@ -141,5 +141,9 @@ crashlytics-build.properties
 .env.*
 !.env.example
 
+# Temporary files
 bin/
-obj/	
+obj/
+
+# database
+.db	

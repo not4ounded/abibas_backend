@@ -1,16 +1,16 @@
 ﻿using abibas_back.Enums;
-using Microsoft.Build.ObjectModelRemoting;
+using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Models
 {
     public class ProductItem
     {
         public long Id { get; set;  }
-        public string? Description {  get; set; }
-        public string? ShortDescription {  get; set; }
-        public string? Title { get; set; }
+        [Required] public string Description {  get; set; } = string.Empty;
+        [Required] public string ShortDescription { get; set; } = string.Empty;
+        [Required] public string Title { get; set; } = string.Empty;
         public decimal Price { get; set; }
-        public double AverageRating { get; set; }
+        [Range(0, 5, ErrorMessage = "Рейтинг может быть от 0 до 5")] public double AverageRating { get; set; } = 0;
         public List<SizeItem> Sizes { get; set; } = new();
         public List<ColorItem> Colors { get; set; } = new();
         public bool IsFreeShipping {  get; set; }

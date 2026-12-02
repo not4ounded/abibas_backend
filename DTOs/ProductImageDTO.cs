@@ -9,5 +9,6 @@ namespace abibas_back.DTOs
     {
         [Required] public string URL { get; set; } = string.Empty;
         [Required] public string Caption { get; set; } = string.Empty;
+        [Required] public int SortOrder { get; set; }
     }
 }

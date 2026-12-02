@@ -1,4 +1,5 @@
 ﻿using abibas_back.DTOs;
+using abibas_back.Enums;
 using abibas_back.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,11 +20,13 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
+        // Сделать эндпоинт получения списка продуктов
+
         [HttpGet]
-        [Route("{id}")]
-        public async Task<ActionResult<ProductDetailDTO>> GetProductById(long productId)
+        [Route("{productId:long}")]
+        public async Task<ActionResult<ProductDetailDTO>> GetProductById([FromRoute] long productId)
         {
-            var prod = await _context.ProductItems.FirstOrDefaultAsync(i => i.Id == productId);
+            var prod = await _context.ProductItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == productId);
 
             if (prod == null) 
                 return NotFound("Продукт не найден");
@@ -35,11 +38,19 @@ namespace abibas_back.Controllers
                 ShortDescription = prod.ShortDescription,
                 Price = prod.Price,
                 AverageRating = prod.AverageRating,
+                IsFreeShipping = prod.IsFreeShipping,
+                IsFreeShippingAndReturns = prod.IsFreeShippingAndReturns,
                 Colors = prod.Colors,
                 ProductTags = prod.ProductTags,
                 Sizes = prod.Sizes,
-                //Images = prod.ProductImages,
-
+                Images = await _context.ProductImages
+                        .Where(i => i.ProductItemId == productId)
+                        .AsNoTracking()
+                        .Select(i => new ProductImageDTO { URL = i.URL, Caption = i.Caption, SortOrder = i.SortOrder }).ToListAsync(),
+                TechnicalDetails = await _context.TechnicalDetailItems
+                        .Where(i => i.ProductItemId == productId)
+                        .AsNoTracking()
+                        .Select(i => new TechnicalDetailDTO { Name = i.Name, Value = i.Value }).ToListAsync()
             };
 
             return Ok(res);
@@ -47,10 +58,66 @@ namespace abibas_back.Controllers
 
         [HttpPost]
         [Route("create_product")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateNewProduct()
+        [Authorize(Roles = nameof(RoleStatus.AdminRole))]
+        public async Task<IActionResult> CreateNewProductAsync([FromBody] ProductDetailDTO dto)
         {
-            return Ok();
+            if (string.IsNullOrWhiteSpace(dto.Title))
+                return BadRequest("Название не может быть пустым");
+            
+            var title = dto.Title.Trim();
+
+            bool exists = await _context.ProductItems.AnyAsync(i => i.Title == title);
+
+            if (exists)
+                return BadRequest("Продукт с таким названием уже существует");
+
+            if (dto.Quantity <= 0 || dto.Price <= 0)
+                return BadRequest("Неверный формат числовых данных (<=0)");
+
+            var newProd = new ProductItem
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                ShortDescription = dto.ShortDescription,
+                AverageRating = dto.AverageRating,
+                Price = dto.Price,
+                IsFreeShipping = dto.IsFreeShipping,
+                IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns,
+                Colors = dto.Colors,
+                ProductTags = dto.ProductTags,
+                Sizes = dto.Sizes
+            };
+
+            List<ProductImage> images = new();
+            foreach (var item in dto.Images)
+            {
+                var newProdImg = new ProductImage
+                {
+                    URL = item.URL,
+                    SortOrder = item.SortOrder,
+                    Caption = item.Caption
+                };
+                images.Add(newProdImg);
+            }
+
+            List<TechnicalDetailItem> techDetails = new();
+            foreach (var item in dto.TechnicalDetails)
+            {
+                var newProdTechDetails = new TechnicalDetailItem
+                {
+                    Name = item.Name,
+                    Value = item.Value,
+                    SortOrder = item.SortOrder,
+                };
+                techDetails.Add(newProdTechDetails);
+            }
+
+            await _context.ProductItems.AddAsync(newProd);
+            newProd.ProductImages = images;
+            newProd.TechnicalDetails = techDetails;
+            await _context.SaveChangesAsync();
+
+            return Ok("Продукт успешно создан");
         }
     }
 }
