@@ -4,6 +4,7 @@ using abibas_back.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Controllers
 {
@@ -20,7 +21,50 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
-        // Сделать эндпоинт получения списка продуктов
+        /// <summary>
+        /// получение списка продуктов
+        /// </summary>
+        /// <param name="page">страница</param>
+        /// <param name="size">размер (по умолч. 18)</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("get_items")]
+        public async Task<ActionResult<List<ProductShortDTO>>> GetItems(
+            [FromQuery][Range(1, int.MaxValue)] int page = 1,
+            [FromQuery][Range(1, 20)] int size = 18
+            )
+        {
+            var countItems = await _context.ProductItems.CountAsync();
+            var skipCount = (page - 1) * size;
+
+            var items = await _context.ProductItems
+                .OrderBy(x => x.Id)
+                .Skip(skipCount)
+                .Take(size)
+                .Select(x => new ProductShortDTO
+                {
+                    Title = x.Title,
+                    ShortDescription = x.ShortDescription,
+                    Price = x.Price,
+                    ImageURL = x.ProductImages
+                                .OrderBy(img => img.Id)
+                                .Where(img => img.SortOrder == 1)
+                                .Select(img => img.URL)
+                                .FirstOrDefault(),
+                    ColorItems = x.Colors,
+                    Tags = x.ProductTags
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                items,
+                countItems,
+                totalPages = (int)Math.Ceiling((double)countItems / page),
+                currentPage = page,
+                pageSize = size
+            });
+        }
 
         [HttpGet]
         [Route("{productId:long}")]

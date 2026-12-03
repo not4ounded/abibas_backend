@@ -7,12 +7,11 @@ namespace abibas_back.DTOs
     /// </summary>
     public class ProductShortDTO
     {
-        public long Id { get; set; }
-        public string Title { get; set; }
-        public string ShortDescription {  get; set; }
+        public string Title { get; set; } = null!;
+        public string ShortDescription { get; set; } = null!;
         public decimal Price { get; set; }
         public string ImageURL { get; set; } = null!;
-        public ColorItem CurrentColorItem { get; set; }
-        public Tag CurrentTag { get; set; }
+        public List<ColorItem> ColorItems { get; set; } = new();
+        public List<Tag> Tags { get; set; } = new();
     }
 }
