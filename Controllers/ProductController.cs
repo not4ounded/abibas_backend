@@ -29,7 +29,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("get_items")]
-        public async Task<ActionResult<List<ProductShortDTO>>> GetItems(
+        public async Task<ActionResult<List<ProductShortDTO>>> GetItemsAsync(
             [FromQuery][Range(1, int.MaxValue)] int page = 1,
             [FromQuery][Range(1, 20)] int size = 18
             )
@@ -68,7 +68,7 @@ namespace abibas_back.Controllers
 
         [HttpGet]
         [Route("{productId:long}")]
-        public async Task<ActionResult<ProductDetailDTO>> GetProductById([FromRoute] long productId)
+        public async Task<ActionResult<ProductDetailDTO>> GetProductByIdAsync([FromRoute] long productId)
         {
             var prod = await _context.ProductItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == productId);
 
@@ -77,6 +77,7 @@ namespace abibas_back.Controllers
 
             var res = new ProductDetailDTO
             {
+                Id = prod.Id,
                 Title = prod.Title,
                 Description = prod.Description,
                 ShortDescription = prod.ShortDescription,
@@ -162,6 +163,49 @@ namespace abibas_back.Controllers
             await _context.SaveChangesAsync();
 
             return Ok("Продукт успешно создан");
+        }
+
+        [HttpPut]
+        [Route("update_product")]
+        [Authorize(Roles = nameof(RoleStatus.AdminRole))]
+        public async Task<IActionResult> UpdateProductAsync([FromBody] ProductDetailDTO dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Title))
+                return BadRequest("Название не может быть пустым");
+
+            var title = dto.Title.Trim();
+
+            var prod = await _context.ProductItems.FirstOrDefaultAsync(i => i.Id == dto.Id);
+
+            if (dto.Quantity <= 0 || dto.Price <= 0)
+                return BadRequest("Неверный формат числовых данных (<=0)");
+
+            prod.Title = dto.Title;
+            prod.ShortDescription = dto.ShortDescription;
+
+            return Ok();
+        }
+
+        [HttpDelete]
+        [Route("delete_product")]
+        [Authorize(Roles = nameof(RoleStatus.AdminRole))]
+        public async Task<IActionResult> RemoveProductAsync([FromQuery] long productId)
+        {
+            var prod = await _context.ProductItems
+                .Include(o => o.ProductImages)
+                .Include(o => o.TechnicalDetails)
+                .FirstOrDefaultAsync(p => p.Id == productId);
+
+            if (prod is null || prod.ProductImages is null || prod.TechnicalDetails is null)
+                return NotFound("Продукт не найден");
+
+            _context.ProductImages.RemoveRange(prod.ProductImages);
+            _context.TechnicalDetailItems.RemoveRange(prod.TechnicalDetails);
+            _context.ProductItems.Remove(prod);
+
+            await _context.SaveChangesAsync();
+
+            return Ok();
         }
     }
 }

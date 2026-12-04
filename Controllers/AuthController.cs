@@ -123,7 +123,7 @@ namespace abibas_back.Controllers
                     Email = pendingItem.Email,
                     PhoneNum = pendingItem.PhoneNum,
                     PasswordHash = pendingItem.PasswordHash,
-                    AgreeToTerms = pendingItem.AgreeToTerms
+                    AgreeToTerms = pendingItem.AgreeToTerms,
                 };
 
                 _context.PendingRegistrationsItems.Remove(pendingItem);

@@ -8,5 +8,6 @@ namespace abibas_back.DTOs
         [Required] public string LastName { get; set; }
         [Required, EmailAddress] public string Email { get; set; }
         [Required] public string PhoneNum { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }

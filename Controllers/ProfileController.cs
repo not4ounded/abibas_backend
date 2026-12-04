@@ -48,7 +48,8 @@ namespace abibas_back.Controllers
                 FirstName = user.FirstName,
                 LastName = user.LastName,
                 Email = user.Email,
-                PhoneNum = user.PhoneNum
+                PhoneNum = user.PhoneNum,
+                CreatedAt = user.CreatedAt
             };
 
             return Ok(profileResponse);

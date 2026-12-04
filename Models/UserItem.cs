@@ -15,6 +15,7 @@ namespace abibas_back.Models
         public string PhoneNum {  get; set; }
         public string PasswordHash {  get; set; }
         public bool AgreeToTerms { get; set; }
+        public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
         public RoleStatus Role { get; set; } = RoleStatus.UserRole;
     }
 }
