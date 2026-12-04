@@ -66,6 +66,11 @@ namespace abibas_back.Controllers
             });
         }
 
+        /// <summary>
+        /// Поиск по айди
+        /// </summary>
+        /// <param name="productId">айди продукта</param>
+        /// <returns></returns>
         [HttpGet]
         [Route("{productId:long}")]
         public async Task<ActionResult<ProductDetailDTO>> GetProductByIdAsync([FromRoute] long productId)
@@ -101,6 +106,11 @@ namespace abibas_back.Controllers
             return Ok(res);
         }
 
+        /// <summary>
+        /// Создание продукта
+        /// </summary>
+        /// <param name="dto">DTO нового продукта</param>
+        /// <returns></returns>
         [HttpPost]
         [Route("create_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
@@ -111,13 +121,19 @@ namespace abibas_back.Controllers
             
             var title = dto.Title.Trim();
 
+            if (dto.Quantity <= 0 || dto.Price <= 0)
+                return BadRequest("Неверный ввод (<=0)");
+
+            if (dto.AverageRating < 0 || dto.AverageRating > 5)
+                return BadRequest("Рейтинг должен быть в диапазоне 0-5");
+
+            if (dto.Images is null || dto.Images.Count == 0)
+                return BadRequest("Должна быть минимум одна фотография");
+
             bool exists = await _context.ProductItems.AnyAsync(i => i.Title == title);
 
             if (exists)
                 return BadRequest("Продукт с таким названием уже существует");
-
-            if (dto.Quantity <= 0 || dto.Price <= 0)
-                return BadRequest("Неверный формат числовых данных (<=0)");
 
             var newProd = new ProductItem
             {
@@ -133,29 +149,8 @@ namespace abibas_back.Controllers
                 Sizes = dto.Sizes
             };
 
-            List<ProductImage> images = new();
-            foreach (var item in dto.Images)
-            {
-                var newProdImg = new ProductImage
-                {
-                    URL = item.URL,
-                    SortOrder = item.SortOrder,
-                    Caption = item.Caption
-                };
-                images.Add(newProdImg);
-            }
-
-            List<TechnicalDetailItem> techDetails = new();
-            foreach (var item in dto.TechnicalDetails)
-            {
-                var newProdTechDetails = new TechnicalDetailItem
-                {
-                    Name = item.Name,
-                    Value = item.Value,
-                    SortOrder = item.SortOrder,
-                };
-                techDetails.Add(newProdTechDetails);
-            }
+            List<ProductImage> images = ImageMapping(dto.Images);
+            List<TechnicalDetailItem> techDetails = TechDetailsMapping(dto.TechnicalDetails);
 
             await _context.ProductItems.AddAsync(newProd);
             newProd.ProductImages = images;
@@ -165,6 +160,11 @@ namespace abibas_back.Controllers
             return Ok("Продукт успешно создан");
         }
 
+        /// <summary>
+        /// обновление продукта
+        /// </summary>
+        /// <param name="dto">DTO продукта</param>
+        /// <returns></returns>
         [HttpPut]
         [Route("update_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
@@ -174,18 +174,54 @@ namespace abibas_back.Controllers
                 return BadRequest("Название не может быть пустым");
 
             var title = dto.Title.Trim();
+            
+            if (dto.Price <= 0)
+                return BadRequest("Неверный ввод (<=0)");
 
-            var prod = await _context.ProductItems.FirstOrDefaultAsync(i => i.Id == dto.Id);
+            if (dto.AverageRating < 0 || dto.AverageRating > 5)
+                return BadRequest("Рейтинг должен быть в диапазоне 0-5");
 
-            if (dto.Quantity <= 0 || dto.Price <= 0)
-                return BadRequest("Неверный формат числовых данных (<=0)");
+            if (dto.Images is null || dto.Images.Count == 0)
+                return BadRequest("Должна быть минимум одна фотография");
 
-            prod.Title = dto.Title;
+            var prod = await _context.ProductItems
+                .Include(i => i.ProductImages)
+                .Include(t => t.TechnicalDetails)
+                .Include(c => c.Colors)
+                .Include(s => s.Sizes)
+                .Include(t => t.ProductTags)
+                .FirstOrDefaultAsync(i => i.Id == dto.Id);
+
+            if (prod is null)
+                return NotFound("Продукт не найден");
+
+            prod.Title = title;
+            prod.Description = dto.Description;
             prod.ShortDescription = dto.ShortDescription;
+            prod.Price = dto.Price;
+            prod.AverageRating = dto.AverageRating;
+            prod.IsFreeShipping = dto.IsFreeShipping;
+            prod.IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns;
+            prod.Colors = dto.Colors;
+            prod.ProductTags = dto.ProductTags;
+            prod.Sizes = dto.Sizes;
 
-            return Ok();
+            _context.ProductImages.RemoveRange(prod.ProductImages);
+            _context.TechnicalDetailItems.RemoveRange(prod.TechnicalDetails);
+
+            prod.ProductImages = ImageMapping(dto.Images);
+            prod.TechnicalDetails = TechDetailsMapping(dto.TechnicalDetails);
+
+            await _context.SaveChangesAsync();
+
+            return Ok("Продукт успешно обновлен");
         }
 
+        /// <summary>
+        /// удаление продукта
+        /// </summary>
+        /// <param name="productId">айди продукта</param>
+        /// <returns></returns>
         [HttpDelete]
         [Route("delete_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
@@ -196,7 +232,7 @@ namespace abibas_back.Controllers
                 .Include(o => o.TechnicalDetails)
                 .FirstOrDefaultAsync(p => p.Id == productId);
 
-            if (prod is null || prod.ProductImages is null || prod.TechnicalDetails is null)
+            if (prod is null)
                 return NotFound("Продукт не найден");
 
             _context.ProductImages.RemoveRange(prod.ProductImages);
@@ -205,7 +241,57 @@ namespace abibas_back.Controllers
 
             await _context.SaveChangesAsync();
 
-            return Ok();
+            return Ok("Продукт успешно удален");
+        }
+
+        /// <summary>
+        /// м/д для парсинга коллекции из ProductImageDTO в ProductImage
+        /// </summary>
+        /// <param name="dtoImages">список фотографий</param>
+        /// <returns></returns>
+        public static List<ProductImage> ImageMapping(List<ProductImageDTO> dtoImages)
+        {
+            if (dtoImages is null)
+                return new List<ProductImage>();
+
+            List<ProductImage> images = new();
+            foreach (var item in dtoImages)
+            {
+                var newProdImg = new ProductImage
+                {
+                    URL = item.URL,
+                    SortOrder = item.SortOrder,
+                    Caption = item.Caption
+                };
+                images.Add(newProdImg);
+            }
+
+            return images;
+        }
+
+        /// <summary>
+        /// м/д для парсинга коллекции из TechnicalDetailDTO в TechnicalDetailItem
+        /// </summary>
+        /// <param name="dtoTechDetails">список деталей</param>
+        /// <returns></returns>
+        public static List<TechnicalDetailItem> TechDetailsMapping(List<TechnicalDetailDTO> dtoTechDetails)
+        {
+            if (dtoTechDetails is null)
+                return new List<TechnicalDetailItem>();
+
+            List<TechnicalDetailItem> techDetails = new();
+            foreach (var item in dtoTechDetails)
+            {
+                var newProdTechDetails = new TechnicalDetailItem
+                {
+                    Name = item.Name,
+                    Value = item.Value,
+                    SortOrder = item.SortOrder,
+                };
+                techDetails.Add(newProdTechDetails);
+            }
+
+            return techDetails;
         }
     }
 }

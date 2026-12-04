@@ -366,6 +366,9 @@ namespace abibas_back.Migrations
                     b.Property<bool>("AgreeToTerms")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("TEXT");
