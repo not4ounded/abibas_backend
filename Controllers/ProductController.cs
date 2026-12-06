@@ -4,7 +4,6 @@ using abibas_back.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Controllers
 {
@@ -19,51 +18,6 @@ namespace abibas_back.Controllers
         public ProductController(AppDbContext context)
         {
             _context = context;
-        }
-
-        /// <summary>
-        /// получение списка продуктов
-        /// </summary>
-        /// <param name="page">страница</param>
-        /// <param name="size">размер (по умолч. 18)</param>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("get_items")]
-        public async Task<ActionResult<List<ProductShortDTO>>> GetItemsAsync(
-            [FromQuery][Range(1, int.MaxValue)] int page = 1,
-            [FromQuery][Range(1, 20)] int size = 18
-            )
-        {
-            var countItems = await _context.ProductItems.CountAsync();
-            var skipCount = (page - 1) * size;
-
-            var items = await _context.ProductItems
-                .OrderBy(x => x.Id)
-                .Skip(skipCount)
-                .Take(size)
-                .Select(x => new ProductShortDTO
-                {
-                    Title = x.Title,
-                    ShortDescription = x.ShortDescription,
-                    Price = x.Price,
-                    ImageURL = x.ProductImages
-                                .OrderBy(img => img.Id)
-                                .Where(img => img.SortOrder == 1)
-                                .Select(img => img.URL)
-                                .FirstOrDefault(),
-                    ColorItems = x.Colors,
-                    Tags = x.ProductTags
-                })
-                .ToListAsync();
-
-            return Ok(new
-            {
-                items,
-                countItems,
-                totalPages = (int)Math.Ceiling((double)countItems / page),
-                currentPage = page,
-                pageSize = size
-            });
         }
 
         /// <summary>
@@ -91,7 +45,9 @@ namespace abibas_back.Controllers
                 IsFreeShipping = prod.IsFreeShipping,
                 IsFreeShippingAndReturns = prod.IsFreeShippingAndReturns,
                 Colors = prod.Colors,
+                ProductTypes = prod.ProductTypes,
                 ProductTags = prod.ProductTags,
+                CurrentCategory = prod.CurrentCategory,
                 Sizes = prod.Sizes,
                 Images = await _context.ProductImages
                         .Where(i => i.ProductItemId == productId)
@@ -145,7 +101,9 @@ namespace abibas_back.Controllers
                 IsFreeShipping = dto.IsFreeShipping,
                 IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns,
                 Colors = dto.Colors,
+                ProductTypes = dto.ProductTypes,
                 ProductTags = dto.ProductTags,
+                CurrentCategory = dto.CurrentCategory,
                 Sizes = dto.Sizes
             };
 
@@ -188,6 +146,7 @@ namespace abibas_back.Controllers
                 .Include(i => i.ProductImages)
                 .Include(t => t.TechnicalDetails)
                 .Include(c => c.Colors)
+                .Include(t => t.ProductTypes)
                 .Include(s => s.Sizes)
                 .Include(t => t.ProductTags)
                 .FirstOrDefaultAsync(i => i.Id == dto.Id);
@@ -203,7 +162,9 @@ namespace abibas_back.Controllers
             prod.IsFreeShipping = dto.IsFreeShipping;
             prod.IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns;
             prod.Colors = dto.Colors;
+            prod.ProductTypes = dto.ProductTypes;
             prod.ProductTags = dto.ProductTags;
+            prod.CurrentCategory = dto.CurrentCategory;
             prod.Sizes = dto.Sizes;
 
             _context.ProductImages.RemoveRange(prod.ProductImages);

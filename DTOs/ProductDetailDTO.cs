@@ -17,7 +17,9 @@ namespace abibas_back.DTOs
         public double AverageRating { get; set; }
         public bool IsFreeShipping { get; set; }
         public bool IsFreeShippingAndReturns { get; set; }
+        public Category CurrentCategory { get; set; }
         public List<ColorItem> Colors { get; set; } = new();
+        public List<Types> ProductTypes { get; set; }
         public List<Tag> ProductTags { get; set; } = new();
         public List<SizeItem> Sizes { get; set; } = new();
         public List<ProductImageDTO> Images {  get; set; } = new();

@@ -26,7 +26,7 @@
         Gray,
     }
 
-    public enum View
+    public enum Types
     {
         Running,
         Daily,
