@@ -30,9 +30,23 @@ namespace abibas_back.Controllers
         public async Task<ActionResult<ProductDetailDTO>> GetProductByIdAsync([FromRoute] long productId)
         {
             var prod = await _context.ProductItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == productId);
+            var prodImages = await _context.ProductImages
+                        .Where(i => i.ProductItemId == productId)
+                        .AsNoTracking()
+                        .Select(i => new ProductImageDTO { ProductId = i.Id, URL = i.URL, Caption = i.Caption, SortOrder = i.SortOrder }).ToListAsync();
+            var prodTechDetails = await _context.TechnicalDetailItems
+                        .Where(i => i.ProductItemId == productId)
+                        .AsNoTracking()
+                        .Select(i => new TechnicalDetailDTO { ProductId = i.ProductItemId, Name = i.Name, Value = i.Value }).ToListAsync();
 
-            if (prod == null) 
+            if (prod is null) 
                 return NotFound("Продукт не найден");
+
+            if (prodImages is null)
+                return NotFound("Изображения для продукта не найдены");
+
+            if (prodTechDetails is null)
+                prodTechDetails = new List<TechnicalDetailDTO>();
 
             var res = new ProductDetailDTO
             {
@@ -49,14 +63,8 @@ namespace abibas_back.Controllers
                 ProductTags = prod.ProductTags,
                 CurrentCategory = prod.CurrentCategory,
                 Sizes = prod.Sizes,
-                Images = await _context.ProductImages
-                        .Where(i => i.ProductItemId == productId)
-                        .AsNoTracking()
-                        .Select(i => new ProductImageDTO { URL = i.URL, Caption = i.Caption, SortOrder = i.SortOrder }).ToListAsync(),
-                TechnicalDetails = await _context.TechnicalDetailItems
-                        .Where(i => i.ProductItemId == productId)
-                        .AsNoTracking()
-                        .Select(i => new TechnicalDetailDTO { Name = i.Name, Value = i.Value }).ToListAsync()
+                Images = prodImages,
+                TechnicalDetails = prodTechDetails
             };
 
             return Ok(res);
@@ -70,15 +78,15 @@ namespace abibas_back.Controllers
         [HttpPost]
         [Route("create_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
-        public async Task<IActionResult> CreateNewProductAsync([FromBody] ProductDetailDTO dto)
+        public async Task<IActionResult> CreateNewProductAsync([FromBody] CreateProductDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
                 return BadRequest("Название не может быть пустым");
             
             var title = dto.Title.Trim();
 
-            if (dto.Quantity <= 0 || dto.Price <= 0)
-                return BadRequest("Неверный ввод (<=0)");
+            if (dto.Price <= 0)
+                return BadRequest("Неверный ввод (price<=0)");
 
             if (dto.AverageRating < 0 || dto.AverageRating > 5)
                 return BadRequest("Рейтинг должен быть в диапазоне 0-5");
@@ -107,8 +115,19 @@ namespace abibas_back.Controllers
                 Sizes = dto.Sizes
             };
 
-            List<ProductImage> images = ImageMapping(dto.Images);
-            List<TechnicalDetailItem> techDetails = TechDetailsMapping(dto.TechnicalDetails);
+            var images = dto.Images.Select(i => new ProductImage
+            {
+                URL = i.URL,
+                Caption = i.Caption,
+                SortOrder = i.SortOrder
+            }).ToList();
+
+            var techDetails = dto.TechnicalDetails.Select(t => new TechnicalDetailItem
+            {
+                Name = t.Name,
+                Value = t.Value,
+                SortOrder = t.SortOrder
+            }).ToList();
 
             await _context.ProductItems.AddAsync(newProd);
             newProd.ProductImages = images;
@@ -134,7 +153,7 @@ namespace abibas_back.Controllers
             var title = dto.Title.Trim();
             
             if (dto.Price <= 0)
-                return BadRequest("Неверный ввод (<=0)");
+                return BadRequest("Неверный ввод (price<=0)");
 
             if (dto.AverageRating < 0 || dto.AverageRating > 5)
                 return BadRequest("Рейтинг должен быть в диапазоне 0-5");
@@ -170,8 +189,24 @@ namespace abibas_back.Controllers
             _context.ProductImages.RemoveRange(prod.ProductImages);
             _context.TechnicalDetailItems.RemoveRange(prod.TechnicalDetails);
 
-            prod.ProductImages = ImageMapping(dto.Images);
-            prod.TechnicalDetails = TechDetailsMapping(dto.TechnicalDetails);
+            var Images = prod.ProductImages.Select(i => new ProductImage
+            {
+                ProductItemId = prod.Id,
+                URL = i.URL,
+                Caption = i.Caption,
+                SortOrder = i.SortOrder
+            }).ToList();
+
+            var TechDetails = prod.TechnicalDetails.Select(t => new TechnicalDetailItem
+            {
+                ProductItemId = prod.Id,
+                Name = t.Name,
+                Value = t.Value,
+                SortOrder = t.SortOrder
+            }).ToList();
+
+            prod.ProductImages = Images;
+            prod.TechnicalDetails = TechDetails;
 
             await _context.SaveChangesAsync();
 
@@ -203,56 +238,6 @@ namespace abibas_back.Controllers
             await _context.SaveChangesAsync();
 
             return Ok("Продукт успешно удален");
-        }
-
-        /// <summary>
-        /// м/д для парсинга коллекции из ProductImageDTO в ProductImage
-        /// </summary>
-        /// <param name="dtoImages">список фотографий</param>
-        /// <returns></returns>
-        public static List<ProductImage> ImageMapping(List<ProductImageDTO> dtoImages)
-        {
-            if (dtoImages is null)
-                return new List<ProductImage>();
-
-            List<ProductImage> images = new();
-            foreach (var item in dtoImages)
-            {
-                var newProdImg = new ProductImage
-                {
-                    URL = item.URL,
-                    SortOrder = item.SortOrder,
-                    Caption = item.Caption
-                };
-                images.Add(newProdImg);
-            }
-
-            return images;
-        }
-
-        /// <summary>
-        /// м/д для парсинга коллекции из TechnicalDetailDTO в TechnicalDetailItem
-        /// </summary>
-        /// <param name="dtoTechDetails">список деталей</param>
-        /// <returns></returns>
-        public static List<TechnicalDetailItem> TechDetailsMapping(List<TechnicalDetailDTO> dtoTechDetails)
-        {
-            if (dtoTechDetails is null)
-                return new List<TechnicalDetailItem>();
-
-            List<TechnicalDetailItem> techDetails = new();
-            foreach (var item in dtoTechDetails)
-            {
-                var newProdTechDetails = new TechnicalDetailItem
-                {
-                    Name = item.Name,
-                    Value = item.Value,
-                    SortOrder = item.SortOrder,
-                };
-                techDetails.Add(newProdTechDetails);
-            }
-
-            return techDetails;
         }
     }
 }

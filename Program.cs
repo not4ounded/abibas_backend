@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
-using NuGet.ProjectModel;
 using System.Threading.RateLimiting;
 
 namespace abibas_back
@@ -151,8 +150,6 @@ namespace abibas_back
 
             app.UseRateLimiter();
             app.MapControllers();
-
-
 
             await app.RunAsync();
         }

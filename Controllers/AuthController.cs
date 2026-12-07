@@ -131,15 +131,15 @@ namespace abibas_back.Controllers
                 await _context.SaveChangesAsync();
 
                 string tokenString = _jwtProvider.GenerateAccessToken(userItem);
-                var refreshToken = _jwtProvider.GenerateRefreshToken(userItem);
+                var refreshToken = _jwtProvider.GenerateRefreshToken(userItem, false);
 
                 _context.VerificationCodeItems.Remove(otp);
-                _context.RefreshTokenItems.Add(refreshToken.Value);
+                _context.RefreshTokenItems.Add(refreshToken.Item2);
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
 
-                return Ok(new { AccessTokenResponse = tokenString, RefreshToken = refreshToken.Key, message = "Пользователь успешно зарегистрирован" });
+                return Ok(new { AccessTokenResponse = tokenString, RefreshToken = refreshToken.Item1, expirationTime = refreshToken.Item2.ExpirationTime, message = "Пользователь успешно зарегистрирован" });
             }
             catch
             {
@@ -165,13 +165,13 @@ namespace abibas_back.Controllers
             await _tokenService.RemoveOldRefreshTokensAsync(userItem);
 
             string tokenString = _jwtProvider.GenerateAccessToken(userItem);
-            var refreshToken = _jwtProvider.GenerateRefreshToken(userItem);
+            var refreshToken = _jwtProvider.GenerateRefreshToken(userItem, dto.RememberMe);
 
-            _context.RefreshTokenItems.Add(refreshToken.Value);
+            _context.RefreshTokenItems.Add(refreshToken.Item2);
 
             await _context.SaveChangesAsync();
 
-            return Ok(new { AccessTokenResponse = tokenString, RefreshToken = refreshToken.Key, message = "Пользователь успешно авторизован" });
+            return Ok(new { AccessTokenResponse = tokenString, RefreshToken = refreshToken.Item1, expirationTime = refreshToken.Item2.ExpirationTime, message = "Пользователь успешно авторизован" });
         }
 
         /// <summary>
@@ -240,14 +240,14 @@ namespace abibas_back.Controllers
             await _tokenService.RemoveOldRefreshTokensAsync(resetToken.User);
 
             string tokenString = _jwtProvider.GenerateAccessToken(resetToken.User);
-            var refreshToken = _jwtProvider.GenerateRefreshToken(resetToken.User);
+            var refreshToken = _jwtProvider.GenerateRefreshToken(resetToken.User, false);
 
-            _context.RefreshTokenItems.Add(refreshToken.Value);
+            _context.RefreshTokenItems.Add(refreshToken.Item2);
 
             _context.PasswordResetTokenItems.Remove(resetToken);
             await _context.SaveChangesAsync();
 
-            return Ok(new { AccessTokenResponse = tokenString, refreshToken = refreshToken.Key, message = "Пароль успешно изменен"});
+            return Ok(new { AccessTokenResponse = tokenString, refreshToken = refreshToken.Item1, expirationTime = refreshToken.Item2.ExpirationTime, message = "Пароль успешно изменен"});
         }
 
         /// <summary>
@@ -274,12 +274,12 @@ namespace abibas_back.Controllers
             token.IsRevoked = true;
 
             var accessToken = _jwtProvider.GenerateAccessToken(token.User);
-            var refreshToken = _jwtProvider.GenerateRefreshToken(token.User);
+            var refreshToken = _jwtProvider.GenerateRefreshToken(token.User, token.RememberMe);
 
-            _context.RefreshTokenItems.Add(refreshToken.Value);
+            _context.RefreshTokenItems.Add(refreshToken.Item2);
             await _context.SaveChangesAsync();
 
-            return Ok(new { AccessTokenResponse = accessToken, RefreshToken = refreshToken.Key });
+            return Ok(new { AccessTokenResponse = accessToken, RefreshToken = refreshToken.Item1 });
         }
 
         /// <summary>
@@ -299,10 +299,10 @@ namespace abibas_back.Controllers
             {
                 token.IsRevoked = true;
                 await _context.SaveChangesAsync();
-                return Ok();
+                return Ok("Вы вышли из аккаунта [token is revoked]");
             }
 
-            return Ok();
+            return Ok("Вы вышли из аккаунта");
         }
 
         /// <summary>

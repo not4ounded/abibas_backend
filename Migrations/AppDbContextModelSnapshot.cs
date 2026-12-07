@@ -267,6 +267,9 @@ namespace abibas_back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("CurrentCategory")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -281,6 +284,10 @@ namespace abibas_back.Migrations
                         .HasColumnType("TEXT");
 
                     b.PrimitiveCollection<string>("ProductTags")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("ProductTypes")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -314,6 +321,9 @@ namespace abibas_back.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsRevoked")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("RememberMe")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("TokenHash")

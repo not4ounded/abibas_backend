@@ -1,9 +1,8 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Controllers
 {
@@ -30,44 +29,46 @@ namespace abibas_back.Controllers
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(dto.Search))
-            {
                 query = query.Where(p => p.Title.ToLower().Contains(dto.Search.ToLower()));
-            }
 
             if (dto.CurrentCategory != default)
-            {
                 query = query.Where(p => p.CurrentCategory == dto.CurrentCategory);
-            }
 
-            //if (dto.ProductTypes != default) 
-                //query = query.Where(p => p.)
+            if (dto.CurrentType != default)
+                query = query.Where(p => p.ProductTypes.Contains(dto.CurrentType));
+
+            if (dto.CurrentSize != default)
+                query = query.Where(s => s.Sizes.Contains(dto.CurrentSize));
+
+            if (dto.MinPrice >= 0 && dto.MaxPrice >= dto.MinPrice)
+                query = query.Where(p => p.Price <= dto.MaxPrice && p.Price >= dto.MinPrice);
 
             var countItems = await query.CountAsync();
             var skipCount = (dto.Page - 1) * dto.Size;
 
-            query = query
-                .OrderBy(x => x.Id)
+            var queryDto = query.Select(x => new ProductShortDTO
+            {
+                Id = x.Id,
+                Title = x.Title,
+                ShortDescription = x.ShortDescription,
+                Price = x.Price,
+                ImageURL = x.ProductImages
+                            .Where(y => y.ProductItemId == x.Id && y.SortOrder == 1)
+                            .Select(z => z.URL).FirstOrDefault(),
+                ColorItems = x.Colors,
+                Tags = x.ProductTags
+            });
+
+            queryDto = queryDto
+                .OrderBy(x => x.Title)
                 .Skip(skipCount)
                 .Take(dto.Size);
 
-                //.Select(x => new ProductShortDTO
-                //{
-                //    Title = x.Title,
-                //    ShortDescription = x.ShortDescription,
-                //    Price = x.Price,
-                //    ImageURL = x.ProductImages
-                //                .OrderBy(img => img.Id)
-                //                .Where(img => img.SortOrder == 1)
-                //                .Select(img => img.URL)
-                //                .FirstOrDefault(),
-                //    ColorItems = x.Colors,
-                //    Tags = x.ProductTags
-                //})
-                //.ToListAsync();
+            var catalogDto = await queryDto.ToListAsync();
 
             return Ok(new
             {
-                query,
+                catalogDto,
                 countItems,
                 totalPages = (int)Math.Ceiling((double)countItems / dto.Size),
                 currentPage = dto.Page,

@@ -12,5 +12,6 @@ namespace abibas_back.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime ExpirationTime { get; set; }
         public bool IsRevoked { get; set; }
+        public bool RememberMe { get; set; }
     }
 }

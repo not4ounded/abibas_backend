@@ -48,7 +48,7 @@ namespace abibas_back.JWT
             return tokenString;
         }
 
-        public KeyValuePair<string, RefreshTokenItem> GenerateRefreshToken(UserItem user)
+        public ValueTuple<string, RefreshTokenItem> GenerateRefreshToken(UserItem user, bool rememberMe)
         {
             if (user is null) throw new ArgumentNullException(nameof(user));
 
@@ -59,12 +59,13 @@ namespace abibas_back.JWT
                 TokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
                 User = user,
                 UserId = user.Id,
-                ExpirationTime = DateTime.UtcNow.AddDays(7),
                 CreatedAt = DateTime.UtcNow,
-                IsRevoked = false
+                IsRevoked = false,
+                ExpirationTime = rememberMe ? DateTime.UtcNow.AddDays(30) : DateTime.UtcNow.AddDays(1),
+                RememberMe = rememberMe
             };
 
-            return new KeyValuePair<string, RefreshTokenItem>(token, refreshToken);
+            return new ValueTuple<string, RefreshTokenItem>(token, refreshToken);
         }
     }
 }   

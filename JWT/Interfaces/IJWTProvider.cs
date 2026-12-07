@@ -6,6 +6,6 @@ namespace abibas_back.JWT.Interfaces
     public interface IJWTProvider
     {
         string GenerateAccessToken(UserItem user);
-        KeyValuePair<string, RefreshTokenItem> GenerateRefreshToken(UserItem user);
+        ValueTuple<string, RefreshTokenItem> GenerateRefreshToken(UserItem user, bool rememberMe);
     }
 }
