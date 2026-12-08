@@ -2,7 +2,7 @@
 {
     public enum Category
     {
-        AllClothes,
+        AllClothes = 0,
         Outerwear,
         Underwear,
         ShortsAndTights,
@@ -11,7 +11,7 @@
 
     public enum SizeItem
     {
-        XS,
+        XS = 1,
         S,
         M,
         L,
@@ -21,28 +21,28 @@
 
     public enum ColorItem
     {
-        Black,
+        Black = 1,
         White,
         Gray,
     }
 
     public enum Types
     {
-        Running,
+        Running = 1,
         Daily,
         Thermo
     }
 
     public enum Tag
     {
-        New,
+        New = 1,
         Bestseller,
         Light
     }
     
     public enum DeliveryType
     {
-        Basic,
+        Basic = 1,
         Quick
     }
     

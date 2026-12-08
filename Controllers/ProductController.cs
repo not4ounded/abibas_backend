@@ -37,7 +37,7 @@ namespace abibas_back.Controllers
             var prodTechDetails = await _context.TechnicalDetailItems
                         .Where(i => i.ProductItemId == productId)
                         .AsNoTracking()
-                        .Select(i => new TechnicalDetailDTO { ProductId = i.ProductItemId, Name = i.Name, Value = i.Value }).ToListAsync();
+                        .Select(i => new TechnicalDetailDTO { ProductId = i.ProductItemId, Name = i.Name, Value = i.Value, SortOrder = i.SortOrder }).ToListAsync();
 
             if (prod is null) 
                 return NotFound("Продукт не найден");
