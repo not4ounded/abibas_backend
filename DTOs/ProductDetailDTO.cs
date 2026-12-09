@@ -18,7 +18,7 @@ namespace abibas_back.DTOs
         public bool IsFreeShipping { get; set; }
         public bool IsFreeShippingAndReturns { get; set; }
         public Category CurrentCategory { get; set; }
-        public List<ColorItem> Colors { get; set; } = new();
+        public ColorItem Color { get; set; } 
         public List<Types> ProductTypes { get; set; }
         public List<Tag> ProductTags { get; set; } = new();
         public List<SizeItem> Sizes { get; set; } = new();

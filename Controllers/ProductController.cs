@@ -58,7 +58,7 @@ namespace abibas_back.Controllers
                 AverageRating = prod.AverageRating,
                 IsFreeShipping = prod.IsFreeShipping,
                 IsFreeShippingAndReturns = prod.IsFreeShippingAndReturns,
-                Colors = prod.Colors,
+                Color = prod.ProductColor,
                 ProductTypes = prod.ProductTypes,
                 ProductTags = prod.ProductTags,
                 CurrentCategory = prod.CurrentCategory,
@@ -108,7 +108,7 @@ namespace abibas_back.Controllers
                 Price = dto.Price,
                 IsFreeShipping = dto.IsFreeShipping,
                 IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns,
-                Colors = dto.Colors,
+                ProductColor = dto.Color,
                 ProductTypes = dto.ProductTypes,
                 ProductTags = dto.ProductTags,
                 CurrentCategory = dto.CurrentCategory,
@@ -164,7 +164,7 @@ namespace abibas_back.Controllers
             var prod = await _context.ProductItems
                 .Include(i => i.ProductImages)
                 .Include(t => t.TechnicalDetails)
-                .Include(c => c.Colors)
+                .Include(c => c.ProductColor)
                 .Include(t => t.ProductTypes)
                 .Include(s => s.Sizes)
                 .Include(t => t.ProductTags)
@@ -180,7 +180,7 @@ namespace abibas_back.Controllers
             prod.AverageRating = dto.AverageRating;
             prod.IsFreeShipping = dto.IsFreeShipping;
             prod.IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns;
-            prod.Colors = dto.Colors;
+            prod.ProductColor = dto.Color;
             prod.ProductTypes = dto.ProductTypes;
             prod.ProductTags = dto.ProductTags;
             prod.CurrentCategory = dto.CurrentCategory;

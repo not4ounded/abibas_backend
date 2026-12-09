@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using abibas_back.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace abibas_back.Controllers
 {
@@ -6,6 +7,13 @@ namespace abibas_back.Controllers
     [Route("checkout")]
     public class CheckoutController : ControllerBase
     {
+        private readonly AppDbContext _context;
+
+        public CheckoutController(AppDbContext context)
+        {
+            _context = context;
+        }
+
 
     }
 }

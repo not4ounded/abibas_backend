@@ -9,6 +9,7 @@ namespace abibas_back.DTOs
         public long ProductItemId {  get; set; }
         public int Quantity { get; set; }
         public SizeItem SelectedSize { get; set; }
-        public ProductShortDTO SelectedProduct { get; set; } 
+        public ColorItem SelectedColor { get; set; }
+        public ProductItem ProductItem { get; set; } = null!;
     }
 }

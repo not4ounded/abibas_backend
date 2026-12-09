@@ -12,8 +12,8 @@ namespace abibas_back.Models
         public SizeItem SelectedSize {  get; set; }
         public ColorItem SelectedColor {  get; set; }
         public long UserItemId { get; set; }
-        public UserItem User { get; set; }
+        public UserItem? UserItem { get; set; } 
         public long ProductItemId { get; set; }
-        public ProductItem Product { get; set; }
+        public ProductItem? ProductItem { get; set; } 
     }
 }

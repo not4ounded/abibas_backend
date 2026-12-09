@@ -12,7 +12,7 @@ namespace abibas_back.DTOs
         public string ShortDescription { get; set; } = null!;
         public decimal Price { get; set; }
         public string? ImageURL { get; set; }
-        public List<ColorItem> ColorItems { get; set; } = new();
+        public ColorItem ColorItem { get; set; } 
         public List<Tag> Tags { get; set; } = new();
     }
 }

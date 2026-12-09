@@ -1,10 +1,127 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using abibas_back.DTOs;
+using abibas_back.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace abibas_back.Controllers
 {
     [ApiController]
+    [Route("cart")]
     public class CartController : ControllerBase
     {
+        private readonly AppDbContext _context;
 
+        public CartController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpPost]
+        [Route("add")]
+        [Authorize]
+        public async Task<IActionResult> AddToCartAsync([FromBody] AddToCartDTO dto)
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+            bool isProductExists = await _context.ProductItems.AnyAsync(p => p.Id == dto.ProductId);
+            
+            if (!isProductExists)
+                return NotFound("Продукт не найден");
+
+            bool isProductInCartExists = await _context.CartItems
+                .AnyAsync(p => p.ProductItemId == dto.ProductId 
+                            && p.UserItemId == userId
+                            && p.SelectedSize == dto.Size
+                            && p.SelectedColor == dto.Color);
+
+            if (isProductInCartExists)
+                return BadRequest("Продукт уже добавлен в корзину");
+
+            var cartItem = new CartItem
+            {
+                UserItemId = userId,
+                ProductItemId = dto.ProductId,
+                Quantity = dto.Quantity,
+                SelectedSize = dto.Size,
+                SelectedColor = dto.Color
+            };
+
+            await _context.CartItems.AddAsync(cartItem);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { cartItem, message = "Продукт успешно добавлен в корзину" });
+        }
+
+        [HttpDelete]
+        [Route("remove")]
+        [Authorize]
+        public async Task<IActionResult> RemoveFromCart([FromBody] RemoveFromCartDTO dto)
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+            bool isProductExists = await _context.CartItems
+                .AnyAsync(p => p.Id == dto.CartItemId
+                          && p.SelectedSize == dto.SelectedSize
+                          && p.SelectedColor == dto.SelectedColor);
+
+            if (!isProductExists)
+                return NotFound("Продукт не найден");
+
+            var cartItem = await _context.CartItems
+                .Include(p => p.ProductItem)
+                .Include(u => u.UserItem)
+                .FirstOrDefaultAsync(c => c.ProductItemId == dto.CartItemId && c.UserItemId == userId);
+
+            if (cartItem == null)
+                return NotFound("Продукт не найден в корзине");
+            else
+            {
+                cartItem.UserItem = null;
+                cartItem.ProductItem = null;
+            }
+
+            _context.CartItems.Remove(cartItem);
+            await _context.SaveChangesAsync();
+
+            return Ok("Продукт успешно удален из корзины");
+        }
+
+        [HttpGet]
+        [Route("get")]
+        [Authorize]
+        public async Task<ActionResult<CartItemDTO>> GetCartByIdAsync()
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId)) 
+                return Unauthorized("Сессия недействительна");
+
+            var cartItem = await _context.CartItems
+                .Include(p => p.ProductItem)
+                .Include(u => u.UserItem)
+                .Where(c => c.UserItemId == userId)
+                .Select(x => new CartItemDTO
+                {
+                    UserItemId = userId,
+                    ProductItemId = x.ProductItemId,
+                    Quantity = x.Quantity,
+                    SelectedSize = x.SelectedSize,
+                    SelectedColor = x.SelectedColor,
+                }).ToListAsync();
+
+            if (cartItem is null)
+                return NotFound("Корзина не найдена");
+
+            return Ok(cartItem);
+        }
     }
 }

@@ -263,10 +263,6 @@ namespace abibas_back.Migrations
                     b.Property<double>("AverageRating")
                         .HasColumnType("REAL");
 
-                    b.PrimitiveCollection<string>("Colors")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("CurrentCategory")
                         .HasColumnType("INTEGER");
 
@@ -282,6 +278,9 @@ namespace abibas_back.Migrations
 
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductColor")
+                        .HasColumnType("INTEGER");
 
                     b.PrimitiveCollection<string>("ProductTags")
                         .IsRequired()

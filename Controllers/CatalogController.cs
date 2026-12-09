@@ -55,7 +55,7 @@ namespace abibas_back.Controllers
                 ImageURL = x.ProductImages
                             .Where(y => y.ProductItemId == x.Id && y.SortOrder == 1)
                             .Select(z => z.URL).FirstOrDefault(),
-                ColorItems = x.Colors,
+                ColorItem = x.ProductColor,
                 Tags = x.ProductTags
             });
 

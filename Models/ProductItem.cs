@@ -14,7 +14,7 @@ namespace abibas_back.Models
         public Category CurrentCategory { get; set; }
         public List<SizeItem> Sizes { get; set; } = new();
         public List<Types> ProductTypes { get; set; } = new();
-        public List<ColorItem> Colors { get; set; } = new();
+        public ColorItem ProductColor { get; set; }
         public bool IsFreeShipping {  get; set; }
         public bool IsFreeShippingAndReturns {  get; set; }
         public List<ProductImage> ProductImages { get; set; } = new();  
