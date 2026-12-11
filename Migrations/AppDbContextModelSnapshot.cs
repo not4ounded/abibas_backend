@@ -138,6 +138,17 @@ namespace abibas_back.Migrations
                     b.ToTable("CommentItems");
                 });
 
+            modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OrderItems");
+                });
+
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
                 {
                     b.Property<long>("Id")
@@ -461,21 +472,21 @@ namespace abibas_back.Migrations
                         .WithMany("Items")
                         .HasForeignKey("CheckoutItemId");
 
-                    b.HasOne("abibas_back.Models.ProductItem", "Product")
+                    b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
                         .WithMany()
                         .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("abibas_back.Models.UserItem", "User")
+                    b.HasOne("abibas_back.Models.UserItem", "UserItem")
                         .WithMany()
                         .HasForeignKey("UserItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("ProductItem");
 
-                    b.Navigation("User");
+                    b.Navigation("UserItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>

@@ -18,37 +18,86 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
-        [HttpGet]
-        [Route("get_order")]
+        [HttpPost]
+        [Route("create_order")]
         [Authorize]
-        public async Task<ActionResult<CartItemDTO>> GetCartAsync()
+        public async Task<IActionResult> CreateOrderAsync([FromBody] CreateOrderItemDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            if (!await _context.CartItems.AnyAsync(u => u.UserItemId == userId))
-                return NotFound("У пользователя нет вещей в корзине");
-
-            var userCart = await _context.CartItems
-                .Include(p => p.ProductItem)
-                .Include(u => u.UserItem)
-                .Where(i => i.UserItemId == userId)
-                .Select(x => new CartItemDTO
-                {
-                    UserItemId = userId,
-                    ProductItemId = x.ProductItemId,
-                    Quantity = x.Quantity,
-                    SelectedSize = x.SelectedSize,
-                    SelectedColor = x.SelectedColor,
-                }).ToListAsync();
-
-            var orderResponse = new OrderItemDTO
+            var dtoCart = dto.CartItems.Select(d => new CartItem
             {
-                CartItems = userCart
+                ProductItemId = d.ProductItemId,
+                UserItemId = userId,
+                SelectedColor = d.SelectedColor,
+                SelectedSize = d.SelectedSize,
+                Quantity = d.Quantity
+            }).ToList();
+
+            var orderExists = await _context.OrderItems.AnyAsync(o => o.UserItemId == userId
+                                                                && dtoCart.Select(d => new CartItem
+                                                                {
+                                                                    ProductItemId = d.ProductItemId,
+                                                                    SelectedColor = d.SelectedColor,
+                                                                    SelectedSize = d.SelectedSize,
+                                                                    Quantity = d.Quantity
+                                                                }).ToList() == o.CartItems.Select(d => new CartItem
+                                                                {
+                                                                    ProductItemId = d.ProductItemId,
+                                                                    SelectedColor = d.SelectedColor,
+                                                                    SelectedSize = d.SelectedSize,
+                                                                    Quantity = d.Quantity
+                                                                }).ToList());
+
+            if (orderExists)
+                return BadRequest("Заказ уже создан");
+
+            var orderItem = new OrderItem
+            {
+                UserItemId = userId,
+                CartItems = dtoCart
             };
-            return Ok(orderResponse);
-        } 
+
+            await _context.OrderItems.AddAsync(orderItem);
+            await _context.SaveChangesAsync();
+
+            return Ok("Заказ успешно создан");
+        }
+
+        [HttpGet]
+        [Route("get_active_orders")]
+        [Authorize]
+        public async Task<ActionResult<OrderItemDTO>> GetActiveOrdersAsync()
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+            var orders = await _context.OrderItems.Where(o => o.UserItemId == userId).ToListAsync();
+
+            if (orders is null || orders.Count == 0)
+                return NotFound("У пользователя нет активных заказов");
+
+            return Ok(orders);
+        }
+
+        [HttpGet]
+        [Route("get_all_orders")]
+        [Authorize]
+        public async Task<ActionResult<OrderItemDTO>> GetAllOrdersAsync()
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+
+
+            return Ok();
+        }
     }
 }
