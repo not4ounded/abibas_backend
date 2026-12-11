@@ -26,6 +26,9 @@ namespace abibas_back.Migrations
                     b.Property<long?>("CheckoutItemId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long?>("OrderItemId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("ProductItemId")
                         .HasColumnType("INTEGER");
 
@@ -44,6 +47,8 @@ namespace abibas_back.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CheckoutItemId");
+
+                    b.HasIndex("OrderItemId");
 
                     b.HasIndex("ProductItemId");
 
@@ -144,7 +149,18 @@ namespace abibas_back.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("UserItemId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserItemId");
 
                     b.ToTable("OrderItems");
                 });
@@ -420,27 +436,6 @@ namespace abibas_back.Migrations
                     b.ToTable("UserItems");
                 });
 
-            modelBuilder.Entity("abibas_back.Models.UserOrderHistoryItem", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long>("ProductItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long>("UserItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductItemId");
-
-                    b.HasIndex("UserItemId");
-
-                    b.ToTable("UserOrderHistoryItems");
-                });
-
             modelBuilder.Entity("abibas_back.Models.VerificationCodeItem", b =>
                 {
                     b.Property<long>("Id")
@@ -472,6 +467,10 @@ namespace abibas_back.Migrations
                         .WithMany("Items")
                         .HasForeignKey("CheckoutItemId");
 
+                    b.HasOne("abibas_back.Models.OrderItem", null)
+                        .WithMany("CartItems")
+                        .HasForeignKey("OrderItemId");
+
                     b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
                         .WithMany()
                         .HasForeignKey("ProductItemId")
@@ -485,6 +484,17 @@ namespace abibas_back.Migrations
                         .IsRequired();
 
                     b.Navigation("ProductItem");
+
+                    b.Navigation("UserItem");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
+                {
+                    b.HasOne("abibas_back.Models.UserItem", "UserItem")
+                        .WithMany()
+                        .HasForeignKey("UserItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("UserItem");
                 });
@@ -533,28 +543,14 @@ namespace abibas_back.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("abibas_back.Models.UserOrderHistoryItem", b =>
-                {
-                    b.HasOne("abibas_back.Models.ProductItem", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("abibas_back.Models.UserItem", "User")
-                        .WithMany()
-                        .HasForeignKey("UserItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Product");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("abibas_back.Models.CheckoutItem", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
+                {
+                    b.Navigation("CartItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductItem", b =>

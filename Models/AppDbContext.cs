@@ -20,7 +20,6 @@ namespace abibas_back.Models
         public DbSet<RefreshTokenItem> RefreshTokenItems { get; set; }
         public DbSet<PasswordResetTokenItem> PasswordResetTokenItems { get; set; }
         public DbSet<PendingRegistrationItem> PendingRegistrationsItems { get; set; }
-        public DbSet<UserOrderHistoryItem> UserOrderHistoryItems { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
     }
 }

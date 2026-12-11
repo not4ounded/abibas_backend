@@ -2,6 +2,6 @@
 {
     public class CreateOrderItemDTO
     {
-        public List<CartItemDTO> CartItems { get; set; }
+        public List<ValueTuple<int, int>> QuantityChanges = new();
     }
 }

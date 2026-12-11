@@ -1,5 +1,6 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
+using abibas_back.Services.Classes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,29 +29,11 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var dtoCart = dto.CartItems.Select(d => new CartItem
-            {
-                ProductItemId = d.ProductItemId,
-                UserItemId = userId,
-                SelectedColor = d.SelectedColor,
-                SelectedSize = d.SelectedSize,
-                Quantity = d.Quantity
-            }).ToList();
+            if (dto.QuantityChanges is null || dto.QuantityChanges.Count == 0)
+                return Ok();
 
             var orderExists = await _context.OrderItems.AnyAsync(o => o.UserItemId == userId
-                                                                && dtoCart.Select(d => new CartItem
-                                                                {
-                                                                    ProductItemId = d.ProductItemId,
-                                                                    SelectedColor = d.SelectedColor,
-                                                                    SelectedSize = d.SelectedSize,
-                                                                    Quantity = d.Quantity
-                                                                }).ToList() == o.CartItems.Select(d => new CartItem
-                                                                {
-                                                                    ProductItemId = d.ProductItemId,
-                                                                    SelectedColor = d.SelectedColor,
-                                                                    SelectedSize = d.SelectedSize,
-                                                                    Quantity = d.Quantity
-                                                                }).ToList());
+                                                                && o.CartItems != null && o.CartItems.Count != 0
 
             if (orderExists)
                 return BadRequest("Заказ уже создан");
@@ -58,6 +41,7 @@ namespace abibas_back.Controllers
             var orderItem = new OrderItem
             {
                 UserItemId = userId,
+                Status = Enums.OrderStatus.InProgress,
                 CartItems = dtoCart
             };
 
@@ -77,7 +61,10 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var orders = await _context.OrderItems.Where(o => o.UserItemId == userId).ToListAsync();
+            var orders = await _context.OrderItems.Where(o => o.UserItemId == userId 
+                && OrderStatusResolver.Resolve(o.CreatedAt) == Enums.OrderStatus.InProgress)
+                .Include(u => u.UserItem)
+                .ToListAsync();
 
             if (orders is null || orders.Count == 0)
                 return NotFound("У пользователя нет активных заказов");
@@ -95,9 +82,28 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
+            var allOrders = await _context.OrderItems
+                .AsNoTracking()
+                .Where(u => u.UserItemId == userId)
+                .Include(u => u.UserItem)
+                .Select(i => new OrderItemDTO
+                {
+                    UserItemId = i.UserItemId,
+                    Status = OrderStatusResolver.Resolve(i.CreatedAt),
+                    CartItems = i.CartItems.Select(t => new CartItemDTO
+                    {
+                        UserItemId = t.UserItemId,
+                        ProductItemId = t.ProductItemId,
+                        Quantity = t.Quantity,
+                        SelectedSize = t.SelectedSize,
+                        SelectedColor = t.SelectedColor,
+                    }).ToList()
+                }).ToListAsync();
 
+            if (allOrders is null || allOrders.Count == 0)
+                return NotFound("У вас еще не было заказов");
 
-            return Ok();
+            return Ok(allOrders);
         }
     }
 }

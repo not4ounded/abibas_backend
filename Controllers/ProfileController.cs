@@ -134,7 +134,7 @@ namespace abibas_back.Controllers
                 // все таблицы в которых есть айди юзера
                 await _context.RefreshTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
                 await _context.PasswordResetTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
-                await _context.UserOrderHistoryItems.Where(i => i.UserItemId == userId).ExecuteDeleteAsync();
+                await _context.OrderItems.Where(i => i.UserItemId == userId).ExecuteDeleteAsync();
                 await _context.PaymentMethods.Where(m => m.UserItemId == userId).ExecuteDeleteAsync();
                 await _context.CommentItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
                 await _context.CheckoutItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();

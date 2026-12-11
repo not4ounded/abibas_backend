@@ -20,7 +20,7 @@ namespace abibas_back.Controllers
         }
 
         [HttpPost]
-        [Route("add")]
+        [Route("add_item")]
         [Authorize]
         public async Task<IActionResult> AddToCartAsync([FromBody] AddToCartDTO dto)
         {
@@ -55,13 +55,13 @@ namespace abibas_back.Controllers
             await _context.CartItems.AddAsync(cartItem);
             await _context.SaveChangesAsync();
 
-            return Ok(new { cartItem, message = "Продукт успешно добавлен в корзину" });
+            return Ok("Продукт успешно добавлен в корзину");
         }
 
         [HttpDelete]
-        [Route("remove")]
+        [Route("remove_item")]
         [Authorize]
-        public async Task<IActionResult> RemoveFromCart([FromBody] RemoveFromCartDTO dto)
+        public async Task<IActionResult> RemoveFromCartAsync([FromBody] RemoveFromCartDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
@@ -114,6 +114,7 @@ namespace abibas_back.Controllers
                 .Where(i => i.UserItemId == userId)
                 .Select(x => new CartItemDTO
                 {
+                    CartItemId = x.Id,
                     UserItemId = userId,
                     ProductItemId = x.ProductItemId,
                     Quantity = x.Quantity,
