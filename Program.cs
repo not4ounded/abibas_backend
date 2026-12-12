@@ -73,6 +73,8 @@ namespace abibas_back
                         new List<string>()
                     }
                 });
+
+                options.EnableAnnotations();
             });
 
             // лимит на запросы по айпи

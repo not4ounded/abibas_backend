@@ -38,7 +38,7 @@ namespace abibas_back.Controllers
                 query = query.Where(p => p.ProductTypes.Any(t => t == dto.CurrentType));
 
             if (dto.CurrentSize != default)
-                query = query.Where(s => s.Sizes.Any(s => s == dto.CurrentSize));
+                query = query.Where(s => s.ProductSizes.Any(s => s == dto.CurrentSize));
 
             if (dto.MinPrice >= 0 && dto.MaxPrice >= dto.MinPrice)
                 query = query.Where(p => p.Price <= dto.MaxPrice && p.Price >= dto.MinPrice);

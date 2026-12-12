@@ -1,5 +1,6 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
+using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -29,10 +30,16 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            bool isProductExists = await _context.ProductItems.AnyAsync(p => p.Id == dto.ProductId);
+            var prod = await _context.ProductItems.FirstOrDefaultAsync(p => p.Id == dto.ProductId);
             
-            if (!isProductExists)
+            if (prod is null)
                 return NotFound("Продукт не найден");
+
+            if (prod.ProductSizes.Any(s => s != dto.Size) || prod.ProductColor != dto.Color)
+                return NotFound("Такого размера или цвета в выбранном продукте нет");
+
+            if (dto.Quantity <= 0)
+                return BadRequest("Количество не может быть меньше 1");
 
             bool isProductInCartExists = await _context.CartItems
                 .AnyAsync(p => p.ProductItemId == dto.ProductId 
@@ -68,18 +75,10 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            bool isProductExists = await _context.CartItems
-                .AnyAsync(p => p.Id == dto.CartItemId
-                          && p.SelectedSize == dto.SelectedSize
-                          && p.SelectedColor == dto.SelectedColor);
-
-            if (!isProductExists)
-                return NotFound("Продукт не найден");
-
             var cartItem = await _context.CartItems
                 .Include(p => p.ProductItem)
                 .Include(u => u.UserItem)
-                .FirstOrDefaultAsync(c => c.ProductItemId == dto.CartItemId && c.UserItemId == userId);
+                .FirstOrDefaultAsync(c => c.Id == dto.CartItemId && c.UserItemId == userId);
 
             if (cartItem == null)
                 return NotFound("Продукт не найден в корзине");

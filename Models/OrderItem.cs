@@ -7,8 +7,8 @@ namespace abibas_back.Models
         public long Id { get; set; }
         public long UserItemId { get; set; }
         public UserItem UserItem { get; set; } = null!;
-        public OrderStatus Status { get; set; } 
-        public DateTime CreatedAt { get; set; }
+        public OrderStatus Status { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public List<CartItem> CartItems { get; set; } = new();
     }
 }

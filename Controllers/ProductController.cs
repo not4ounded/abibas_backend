@@ -62,7 +62,7 @@ namespace abibas_back.Controllers
                 ProductTypes = prod.ProductTypes,
                 ProductTags = prod.ProductTags,
                 CurrentCategory = prod.CurrentCategory,
-                Sizes = prod.Sizes,
+                Sizes = prod.ProductSizes,
                 Images = prodImages,
                 TechnicalDetails = prodTechDetails
             };
@@ -94,6 +94,10 @@ namespace abibas_back.Controllers
             if (dto.Images is null || dto.Images.Count == 0)
                 return BadRequest("Должна быть минимум одна фотография");
 
+            if (dto.IsFreeShipping == true && dto.IsFreeShippingAndReturns == true)
+                return BadRequest("Невозможно выбрать одновременно несколько типов доставки \n" +
+                    "Один из трех: платный, бесплатный (без возврата), бесплатный (с возвратом)");
+
             bool exists = await _context.ProductItems.AnyAsync(i => i.Title == title);
 
             if (exists)
@@ -112,7 +116,7 @@ namespace abibas_back.Controllers
                 ProductTypes = dto.ProductTypes,
                 ProductTags = dto.ProductTags,
                 CurrentCategory = dto.CurrentCategory,
-                Sizes = dto.Sizes
+                ProductSizes = dto.Sizes
             };
 
             var images = dto.Images.Select(i => new ProductImage
@@ -166,7 +170,7 @@ namespace abibas_back.Controllers
                 .Include(t => t.TechnicalDetails)
                 .Include(c => c.ProductColor)
                 .Include(t => t.ProductTypes)
-                .Include(s => s.Sizes)
+                .Include(s => s.ProductSizes)
                 .Include(t => t.ProductTags)
                 .FirstOrDefaultAsync(i => i.Id == dto.Id);
 
@@ -184,7 +188,7 @@ namespace abibas_back.Controllers
             prod.ProductTypes = dto.ProductTypes;
             prod.ProductTags = dto.ProductTags;
             prod.CurrentCategory = dto.CurrentCategory;
-            prod.Sizes = dto.Sizes;
+            prod.ProductSizes = dto.Sizes;
 
             _context.ProductImages.RemoveRange(prod.ProductImages);
             _context.TechnicalDetailItems.RemoveRange(prod.TechnicalDetails);

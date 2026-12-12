@@ -5,8 +5,8 @@ namespace abibas_back.DTOs
 {
     public class CartItemDTO
     {
-        public long CartItemId { get; set; }
         public long UserItemId { get; set; }
+        public long CartItemId { get; set; }
         public long ProductItemId {  get; set; }
         public int Quantity { get; set; }
         public SizeItem SelectedSize { get; set; }

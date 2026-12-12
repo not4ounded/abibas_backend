@@ -12,7 +12,7 @@ namespace abibas_back.Models
         public decimal Price { get; set; }
         [Range(0, 5, ErrorMessage = "Рейтинг может быть от 0 до 5")] public double AverageRating { get; set; } = 0;
         public Category CurrentCategory { get; set; }
-        public List<SizeItem> Sizes { get; set; } = new();
+        public List<SizeItem> ProductSizes { get; set; } = new();
         public List<Types> ProductTypes { get; set; } = new();
         public ColorItem ProductColor { get; set; }
         public bool IsFreeShipping {  get; set; }
