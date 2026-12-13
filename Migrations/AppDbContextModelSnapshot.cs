@@ -32,7 +32,7 @@ namespace abibas_back.Migrations
                     b.Property<long>("ProductItemId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("StockQuantity")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("SelectedColor")
@@ -54,7 +54,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("UserItemId");
 
-                    b.ToTable("CartItems", (string)null);
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.CheckoutItem", b =>
@@ -112,7 +112,7 @@ namespace abibas_back.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CheckoutItems", (string)null);
+                    b.ToTable("CheckoutItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.CommentItem", b =>
@@ -140,7 +140,7 @@ namespace abibas_back.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CommentItems", (string)null);
+                    b.ToTable("CommentItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
@@ -162,7 +162,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("UserItemId");
 
-                    b.ToTable("OrderItems", (string)null);
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
@@ -188,7 +188,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("PasswordResetTokenItems", (string)null);
+                    b.ToTable("PasswordResetTokenItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PaymentMethod", b =>
@@ -214,7 +214,7 @@ namespace abibas_back.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PaymentMethods", (string)null);
+                    b.ToTable("PaymentMethods");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PendingRegistrationItem", b =>
@@ -251,7 +251,7 @@ namespace abibas_back.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("PendingRegistrationsItems", (string)null);
+                    b.ToTable("PendingRegistrationsItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductImage", b =>
@@ -278,7 +278,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("ProductItemId");
 
-                    b.ToTable("ProductImages", (string)null);
+                    b.ToTable("ProductImages");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductItem", b =>
@@ -325,13 +325,16 @@ namespace abibas_back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ProductItems", (string)null);
+                    b.ToTable("ProductItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.RefreshTokenItem", b =>
@@ -363,7 +366,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokenItems", (string)null);
+                    b.ToTable("RefreshTokenItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.TechnicalDetailItem", b =>
@@ -390,7 +393,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("ProductItemId");
 
-                    b.ToTable("TechnicalDetailItems", (string)null);
+                    b.ToTable("TechnicalDetailItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.UserItem", b =>
@@ -433,7 +436,7 @@ namespace abibas_back.Migrations
                     b.HasIndex(new[] { "Email" }, "IX_UserItem_Email")
                         .IsUnique();
 
-                    b.ToTable("UserItems", (string)null);
+                    b.ToTable("UserItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.VerificationCodeItem", b =>
@@ -458,7 +461,7 @@ namespace abibas_back.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("VerificationCodeItems", (string)null);
+                    b.ToTable("VerificationCodeItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.CartItem", b =>

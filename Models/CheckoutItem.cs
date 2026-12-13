@@ -19,7 +19,7 @@ namespace abibas_back.Models
         public string CardExpired { get; set; }
         [Length(3, 3, ErrorMessage = "Введите корректный CVV")]
         public string CVV { get; set; }
-        public List<CartItem> Items { get; set; }
+        public List<CartItem> Items { get; set; } = new();
         public decimal TotalPrice { get; set; }
         public OrderStatus Status { get; set; }
         public string? PromoCode { get; set; }

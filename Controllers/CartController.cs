@@ -1,4 +1,5 @@
 ﻿using abibas_back.DTOs;
+using abibas_back.Enums;
 using abibas_back.Models;
 using Humanizer;
 using Microsoft.AspNetCore.Authorization;
@@ -27,22 +28,32 @@ namespace abibas_back.Controllers
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
+            if (dto.Quantity <= 0)
+                return BadRequest("Количество не может быть меньше 1");
+
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var prod = await _context.ProductItems.FirstOrDefaultAsync(p => p.Id == dto.ProductId);
+            var user = await _context.UserItems.FirstOrDefaultAsync(x => x.Id == userId);
+
+            if (user is null)
+                return Unauthorized("Пользователь не найден");
+
+            var prod = await _context.ProductItems
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == dto.ProductItemId);
             
             if (prod is null)
                 return NotFound("Продукт не найден");
 
-            if (prod.ProductSizes.Any(s => s != dto.Size) || prod.ProductColor != dto.Color)
+            if (!prod.ProductSizes.Any(s => s == dto.Size) || prod.ProductColor != dto.Color)
                 return NotFound("Такого размера или цвета в выбранном продукте нет");
 
-            if (dto.Quantity <= 0)
-                return BadRequest("Количество не может быть меньше 1");
+            if (dto.Quantity > prod.StockQuantity)
+                return BadRequest("Не хватает товара на складе");
 
             bool isProductInCartExists = await _context.CartItems
-                .AnyAsync(p => p.ProductItemId == dto.ProductId 
+                .AnyAsync(p => p.ProductItemId == dto.ProductItemId 
                             && p.UserItemId == userId
                             && p.SelectedSize == dto.Size
                             && p.SelectedColor == dto.Color);
@@ -53,7 +64,8 @@ namespace abibas_back.Controllers
             var cartItem = new CartItem
             {
                 UserItemId = userId,
-                ProductItemId = dto.ProductId,
+                UserItem = user,
+                ProductItemId = dto.ProductItemId,
                 Quantity = dto.Quantity,
                 SelectedSize = dto.Size,
                 SelectedColor = dto.Color
@@ -62,7 +74,18 @@ namespace abibas_back.Controllers
             await _context.CartItems.AddAsync(cartItem);
             await _context.SaveChangesAsync();
 
-            return Ok("Продукт успешно добавлен в корзину");
+            var cartResponse = new CartItemDTO
+            {
+                UserItemId = userId,
+                CartItemId = cartItem.Id,
+                ProductItemId = dto.ProductItemId,
+                Quantity = dto.Quantity,
+                SelectedSize = dto.Size,
+                SelectedColor = dto.Color,
+                ProductItem = cartItem.ProductItem
+            };
+
+            return Ok(new { Message = "Продукт успешно добавлен в корзину"});
         }
 
         [HttpDelete]
@@ -91,7 +114,19 @@ namespace abibas_back.Controllers
             _context.CartItems.Remove(cartItem);
             await _context.SaveChangesAsync();
 
-            return Ok("Продукт успешно удален из корзины");
+            return Ok(new { Message = "Продукт успешно удален из корзины" });
+        }
+
+        [HttpPatch]
+        [Route("update_cart")]
+        [Authorize]
+        public async Task<IActionResult> UpdateCartAsync()
+        {
+
+
+
+
+            return Ok();
         }
 
         [HttpGet]
@@ -125,7 +160,7 @@ namespace abibas_back.Controllers
             {
                 CartItems = userCart
             };
-            return Ok(CartResponse);
+            return Ok(new { Message = "Корзина получена", CartResponse });
         }
     }
 }

@@ -54,6 +54,7 @@ namespace abibas_back.Controllers
                 Title = prod.Title,
                 Description = prod.Description,
                 ShortDescription = prod.ShortDescription,
+                StockQuantity = prod.StockQuantity,
                 Price = prod.Price,
                 AverageRating = prod.AverageRating,
                 IsFreeShipping = prod.IsFreeShipping,
@@ -88,6 +89,9 @@ namespace abibas_back.Controllers
             if (dto.Price <= 0)
                 return BadRequest("Неверный ввод (price<=0)");
 
+            if (dto.StockQuantity <= 0)
+                return BadRequest("При создании на складе должен быть хотя бы один товар");
+
             if (dto.AverageRating < 0 || dto.AverageRating > 5)
                 return BadRequest("Рейтинг должен быть в диапазоне 0-5");
 
@@ -110,6 +114,7 @@ namespace abibas_back.Controllers
                 ShortDescription = dto.ShortDescription,
                 AverageRating = dto.AverageRating,
                 Price = dto.Price,
+                StockQuantity = dto.StockQuantity,
                 IsFreeShipping = dto.IsFreeShipping,
                 IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns,
                 ProductColor = dto.Color,
@@ -159,6 +164,9 @@ namespace abibas_back.Controllers
             if (dto.Price <= 0)
                 return BadRequest("Неверный ввод (price<=0)");
 
+            if (dto.StockQuantity <= 0)
+                return BadRequest("При создании на складе должен быть хотя бы один товар");
+
             if (dto.AverageRating < 0 || dto.AverageRating > 5)
                 return BadRequest("Рейтинг должен быть в диапазоне 0-5");
 
@@ -168,10 +176,6 @@ namespace abibas_back.Controllers
             var prod = await _context.ProductItems
                 .Include(i => i.ProductImages)
                 .Include(t => t.TechnicalDetails)
-                .Include(c => c.ProductColor)
-                .Include(t => t.ProductTypes)
-                .Include(s => s.ProductSizes)
-                .Include(t => t.ProductTags)
                 .FirstOrDefaultAsync(i => i.Id == dto.Id);
 
             if (prod is null)
@@ -181,6 +185,7 @@ namespace abibas_back.Controllers
             prod.Description = dto.Description;
             prod.ShortDescription = dto.ShortDescription;
             prod.Price = dto.Price;
+            prod.StockQuantity = dto.StockQuantity;
             prod.AverageRating = dto.AverageRating;
             prod.IsFreeShipping = dto.IsFreeShipping;
             prod.IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns;

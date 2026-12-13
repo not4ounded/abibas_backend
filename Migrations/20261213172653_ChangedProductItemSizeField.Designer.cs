@@ -11,7 +11,7 @@ using abibas_back.Models;
 namespace abibas_back.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261212191051_ChangedProductItemSizeField")]
+    [Migration("20261213172653_ChangedProductItemSizeField")]
     partial class ChangedProductItemSizeField
     {
         /// <inheritdoc />
@@ -35,7 +35,7 @@ namespace abibas_back.Migrations
                     b.Property<long>("ProductItemId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("StockQuantity")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("SelectedColor")

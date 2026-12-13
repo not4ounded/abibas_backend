@@ -32,7 +32,7 @@ namespace abibas_back.Migrations
                     b.Property<long>("ProductItemId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Quantity")
+                    b.Property<int>("StockQuantity")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("SelectedColor")

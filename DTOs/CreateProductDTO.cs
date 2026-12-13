@@ -9,6 +9,7 @@ namespace abibas_back.DTOs
         [Required] public string Description { get; set; } = string.Empty;
         [Required] public string ShortDescription { get; set; } = string.Empty;
         public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
         public double AverageRating { get; set; }
         public bool IsFreeShipping { get; set; }
         public bool IsFreeShippingAndReturns { get; set; }
