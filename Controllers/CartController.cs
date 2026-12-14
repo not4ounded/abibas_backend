@@ -74,17 +74,6 @@ namespace abibas_back.Controllers
             await _context.CartItems.AddAsync(cartItem);
             await _context.SaveChangesAsync();
 
-            var cartResponse = new CartItemDTO
-            {
-                UserItemId = userId,
-                CartItemId = cartItem.Id,
-                ProductItemId = dto.ProductItemId,
-                Quantity = dto.Quantity,
-                SelectedSize = dto.Size,
-                SelectedColor = dto.Color,
-                ProductItem = cartItem.ProductItem
-            };
-
             return Ok(new { Message = "Продукт успешно добавлен в корзину"});
         }
 

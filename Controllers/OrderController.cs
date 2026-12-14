@@ -23,10 +23,10 @@ namespace abibas_back.Controllers
         [HttpPost]
         [Route("create_order")]
         [Authorize]
-        [SwaggerOperation(Summary = "Создает заказ. (Поля заполнять только при изменении в Cart Page!)",
-                        Description = "Формат: { \"Item1\": 1, \"Item2\": 1}. " +
-            "Где \"Item1\" - ID продукта, \"Item2\" - его измененное количество")]
-        public async Task<IActionResult> CreateOrderAsync([FromBody] CreateOrderItemDTO dto)
+        //[SwaggerOperation(Summary = "Создает заказ. (Поля заполнять только при изменении в Cart Page!)",
+        //                Description = "Формат: { \"Item1\": 1, \"Item2\": 1}. " +
+        //    "Где \"Item1\" - ID продукта, \"Item2\" - его измененное количество")]
+        public async Task<IActionResult> CreateOrderAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
@@ -39,40 +39,8 @@ namespace abibas_back.Controllers
             if (orderExists)
                 return BadRequest("Заказ уже создан");
 
-            List<CartItem> userCart = new();
-            if (dto.QuantityChanges is null || dto.QuantityChanges.Count == 0)
-            {
-                userCart = await _context.CartItems
-                .Where(c => c.UserItemId == userId)
-                .Include(u => u.UserItem)
-                .Include(p => p.ProductItem)
-                .Select(o => new CartItem
-                {
-                    UserItemId = o.Id,
-                    Quantity = o.Quantity,
-                    SelectedSize = o.SelectedSize,
-                    SelectedColor = o.SelectedColor,
-                    ProductItemId = o.ProductItemId
-                }).ToListAsync();
-            }
-            else
-            {
-                userCart = await _context.CartItems
-                .Where(c => c.UserItemId == userId)
-                .Where(d => dto.QuantityChanges.Any(s => s.Item1 == d.ProductItemId))
-                .Include(u => u.UserItem)
-                .Include(p => p.ProductItem)
-                .Select(o => new CartItem
-                {
-                    UserItemId = userId,
-                    Quantity = Convert.ToInt32(dto.QuantityChanges
-                                    .Where(q => q.Item1 == o.ProductItemId)
-                                    .Select(e => e.Item2)),
-                    SelectedSize = o.SelectedSize,
-                    SelectedColor = o.SelectedColor,
-                    ProductItemId = o.ProductItemId
-                }).ToListAsync();
-            }
+            var userCart = await _context.CartItems
+            .Where(c => c.UserItemId == userId).ToListAsync();
 
             var orderItem = new OrderItem
             {
