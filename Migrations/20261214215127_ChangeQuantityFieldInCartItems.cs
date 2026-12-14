@@ -5,25 +5,24 @@
 namespace abibas_back.Migrations
 {
     /// <inheritdoc />
-    public partial class AddStockQuantityFieldToProductItemTable : Migration
+    public partial class ChangeQuantityFieldInCartItems : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
+            migrationBuilder.RenameColumn(
                 name: "StockQuantity",
-                table: "ProductItems",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: 0);
+                table: "CartItems",
+                newName: "Quantity");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "StockQuantity",
-                table: "ProductItems");
+            migrationBuilder.RenameColumn(
+                name: "Quantity",
+                table: "CartItems",
+                newName: "StockQuantity");
         }
     }
 }

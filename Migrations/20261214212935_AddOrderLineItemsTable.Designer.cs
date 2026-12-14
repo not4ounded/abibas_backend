@@ -11,8 +11,8 @@ using abibas_back.Models;
 namespace abibas_back.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261213184158_AddStockQuantityFieldToProductItemTable")]
-    partial class AddStockQuantityFieldToProductItemTable
+    [Migration("20261214212935_AddOrderLineItemsTable")]
+    partial class AddOrderLineItemsTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,16 +26,7 @@ namespace abibas_back.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("CheckoutItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long?>("OrderItemId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<long>("ProductItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("StockQuantity")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("SelectedColor")
@@ -44,14 +35,13 @@ namespace abibas_back.Migrations
                     b.Property<int>("SelectedSize")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("UserItemId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CheckoutItemId");
-
-                    b.HasIndex("OrderItemId");
 
                     b.HasIndex("ProductItemId");
 
@@ -166,6 +156,46 @@ namespace abibas_back.Migrations
                     b.HasIndex("UserItemId");
 
                     b.ToTable("OrderItems");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.OrderLineItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OrderItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ProductItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SelectedColor")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SelectedSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderItemId");
+
+                    b.HasIndex("ProductItemId");
+
+                    b.ToTable("OrderLineItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
@@ -469,14 +499,6 @@ namespace abibas_back.Migrations
 
             modelBuilder.Entity("abibas_back.Models.CartItem", b =>
                 {
-                    b.HasOne("abibas_back.Models.CheckoutItem", null)
-                        .WithMany("Items")
-                        .HasForeignKey("CheckoutItemId");
-
-                    b.HasOne("abibas_back.Models.OrderItem", null)
-                        .WithMany("CartItems")
-                        .HasForeignKey("OrderItemId");
-
                     b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
                         .WithMany()
                         .HasForeignKey("ProductItemId")
@@ -503,6 +525,25 @@ namespace abibas_back.Migrations
                         .IsRequired();
 
                     b.Navigation("UserItem");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.OrderLineItem", b =>
+                {
+                    b.HasOne("abibas_back.Models.OrderItem", "OrderItem")
+                        .WithMany("Lines")
+                        .HasForeignKey("OrderItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OrderItem");
+
+                    b.Navigation("ProductItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
@@ -549,14 +590,9 @@ namespace abibas_back.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("abibas_back.Models.CheckoutItem", b =>
-                {
-                    b.Navigation("Items");
-                });
-
             modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
                 {
-                    b.Navigation("CartItems");
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductItem", b =>

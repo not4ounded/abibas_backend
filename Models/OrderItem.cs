@@ -9,6 +9,6 @@ namespace abibas_back.Models
         public UserItem UserItem { get; set; } = null!;
         public OrderStatus Status { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public List<CartItem> CartItems { get; set; } = new();
+        public List<OrderLineItem> Lines { get; set; } = new();
     }
 }

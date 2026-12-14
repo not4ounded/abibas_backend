@@ -33,20 +33,34 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var orderExists = await _context.OrderItems.AnyAsync(o => o.UserItemId == userId
-                                                                && o.CartItems != null && o.CartItems.Count != 0);
+            var orderExists = await _context.OrderItems.AnyAsync(o => o.UserItemId == userId);
 
             if (orderExists)
                 return BadRequest("Заказ уже создан");
 
-            var userCart = await _context.CartItems
-            .Where(c => c.UserItemId == userId).ToListAsync();
+            var lines = await _context.CartItems
+            .Where(c => c.UserItemId == userId)
+            .Include(p => p.ProductItem)
+            .Select(l => new OrderLineItem
+            {
+                ProductItemId = l.ProductItemId,
+                Title = l.ProductItem.Title,
+                Price = l.ProductItem.Price,
+                Quantity = l.ProductItem.StockQuantity,
+                SelectedSize = l.SelectedSize,
+                SelectedColor = l.SelectedColor,
+                ImageUrl = l.ProductItem.ProductImages
+                            .Where(i => i.SortOrder == 1)
+                            .Select(u => u.URL)
+                            .FirstOrDefault()
+            })
+            .ToListAsync();
 
             var orderItem = new OrderItem
             {
                 UserItemId = userId,
                 Status = Enums.OrderStatus.InProgress,
-                CartItems = userCart 
+                Lines = lines
             };
 
             await _context.OrderItems.AddAsync(orderItem);
@@ -74,13 +88,15 @@ namespace abibas_back.Controllers
                     UserItemId = s.UserItemId,
                     Status = OrderStatusResolver.Resolve(s.CreatedAt),
                     CreatedAt = s.CreatedAt,
-                    CartItems = s.CartItems.Select(t => new CartItemDTO
+                    Lines = s.Lines.Select(t => new OrderLineDTO
                     {
-                        UserItemId = t.UserItemId,
                         ProductItemId = t.ProductItemId,
+                        Title = t.Title,
+                        Price = t.Price,
                         Quantity = t.Quantity,
                         SelectedSize = t.SelectedSize,
                         SelectedColor = t.SelectedColor,
+                        ImageUrl = t.ImageUrl
                     }).ToList()
                 }).ToListAsync();
 
@@ -116,13 +132,15 @@ namespace abibas_back.Controllers
                     UserItemId = i.UserItemId,
                     Status = OrderStatusResolver.Resolve(i.CreatedAt),
                     CreatedAt = i.CreatedAt,
-                    CartItems = i.CartItems.Select(t => new CartItemDTO
+                    Lines = i.Lines.Select(t => new OrderLineDTO
                     {
-                        UserItemId = t.UserItemId,
                         ProductItemId = t.ProductItemId,
+                        Title = t.Title,
+                        Price = t.Price,
                         Quantity = t.Quantity,
                         SelectedSize = t.SelectedSize,
                         SelectedColor = t.SelectedColor,
+                        ImageUrl = t.ImageUrl
                     }).ToList()
                 }).ToListAsync();
 

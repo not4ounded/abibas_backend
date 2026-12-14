@@ -9,7 +9,7 @@ namespace abibas_back.Models
     public class CartItem
     {
         public long Id { get; set; }
-        public int Quantity {  get; set; }
+        public int Quantity { get; set; }
         public SizeItem SelectedSize {  get; set; }
         public ColorItem SelectedColor {  get; set; }
         [ForeignKey("UserItem")]

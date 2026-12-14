@@ -8,6 +8,6 @@ namespace abibas_back.DTOs
         public long UserItemId { get; set; }
         public OrderStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
-        public List<CartItemDTO> CartItems { get; set; } = new();
+        public List<OrderLineDTO> Lines { get; set; } = new();
     }
 }

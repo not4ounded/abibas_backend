@@ -5,6 +5,7 @@ using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -109,13 +110,39 @@ namespace abibas_back.Controllers
         [HttpPatch]
         [Route("update_cart")]
         [Authorize]
-        public async Task<IActionResult> UpdateCartAsync()
+        public async Task<IActionResult> UpdateCartAsync([FromBody] UpdateCartItemDTO dto)
         {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
 
+            var cartItems = await _context.CartItems
+                .Include(s => s.ProductItem)
+                .Where(c => c.UserItemId == userId)
+                .ToListAsync();
 
+            if (dto.QuantityChanges.Count == 0)
+                return BadRequest("Список изменений пуст");
 
-            return Ok();
+            if (dto.QuantityChanges.Any(q => q.Item2 <= 0))
+                return BadRequest("Количество не может быть меньше 1");
+
+            if (dto.QuantityChanges.Any(p => p.Item2 > cartItems.Select(q => q.ProductItem.StockQuantity).FirstOrDefault()))
+                return BadRequest("Не хватает товара на складе");
+
+            try
+            {
+                cartItems
+                .ForEach(i => i.Quantity = dto.QuantityChanges.First(q => q.Item1 == i.Id).Item2);
+            }
+            catch (NullReferenceException)
+            {
+                return BadRequest("Некорректные данные для обновления корзины");
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Изменения в корзине успешно сохранены" });
         }
 
         [HttpGet]
