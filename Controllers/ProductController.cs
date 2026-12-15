@@ -4,6 +4,7 @@ using abibas_back.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace abibas_back.Controllers
 {
@@ -26,7 +27,8 @@ namespace abibas_back.Controllers
         /// <param name="productId">айди продукта</param>
         /// <returns></returns>
         [HttpGet]
-        [Route("{productId:long}")]
+        [Route("get_product/{productId:long}")]
+        [SwaggerOperation(Description = "Получение информации о продукте (JWT)")]
         public async Task<ActionResult<ProductDetailDTO>> GetProductByIdAsync([FromRoute] long productId)
         {
             var prod = await _context.ProductItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == productId);
@@ -79,6 +81,7 @@ namespace abibas_back.Controllers
         [HttpPost]
         [Route("create_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
+        [SwaggerOperation(Description = "Создание нового продукта (JWT admin)")]
         public async Task<IActionResult> CreateNewProductAsync([FromBody] CreateProductDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
@@ -154,6 +157,7 @@ namespace abibas_back.Controllers
         [HttpPut]
         [Route("update_product")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
+        [SwaggerOperation(Description = "Обновление информации о продукте (JWT admin)")]
         public async Task<IActionResult> UpdateProductAsync([FromBody] ProductDetailDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
@@ -228,9 +232,10 @@ namespace abibas_back.Controllers
         /// <param name="productId">айди продукта</param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("delete_product")]
+        [Route("delete_product/{productId:long}")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
-        public async Task<IActionResult> RemoveProductAsync([FromQuery] long productId)
+        [SwaggerOperation(Description = "Удаление продукта (JWT admin)")]
+        public async Task<IActionResult> RemoveProductAsync([FromRoute] long productId)
         {
             var prod = await _context.ProductItems
                 .Include(o => o.ProductImages)

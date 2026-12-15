@@ -3,6 +3,7 @@ using abibas_back.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace abibas_back.Controllers
 {
@@ -22,6 +23,7 @@ namespace abibas_back.Controllers
         /// <param name="dto">Query DTO параметров</param>
         /// <returns></returns>
         [HttpGet]
+        [SwaggerOperation(Description = "Получение каталога")]
         public async Task<IActionResult> GetCatalogAsync([FromQuery] UserQueryParamsDTO dto)
         {
             IQueryable<ProductItem> query = _context.ProductItems

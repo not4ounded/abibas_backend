@@ -4,6 +4,7 @@ using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 
 namespace abibas_back.Controllers
@@ -30,6 +31,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpGet("me")]
         [Authorize]
+        [SwaggerOperation(Description = "Получение информации о профиле пользователя (JWT)")]
         public async Task<ActionResult<UserProfileResponseDTO>> GetUserProfile()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -62,6 +64,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPut("edit")]
         [Authorize]
+        [SwaggerOperation(Description = "Обновление информации о профиле пользователя (JWT)")]
         public async Task<IActionResult> UpdateUser([FromBody] UserProfileUpdateDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -114,6 +117,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpDelete("remove")]
         [Authorize]
+        [SwaggerOperation(Description = "Удаление аккаунта пользователя (JWT)")]
         public async Task<IActionResult> RemoveUser([FromBody] UserProfileDeleteDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");

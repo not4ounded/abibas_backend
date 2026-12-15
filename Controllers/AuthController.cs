@@ -5,6 +5,7 @@ using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -35,6 +36,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("register/init")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Инициализация регистрации пользователя")]
         public async Task<IActionResult> UserInitRegister([FromBody] UserInitRegisterDTO dto)
         {
             if (dto is null)
@@ -77,6 +79,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("register/resend")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Повторная отправка кода верификации")]
         public async Task<IActionResult> CodeResend([FromBody] UserResetDTO dto)
         {
             bool EmailFound = await _context.UserItems.AnyAsync(e => e.Email == dto.Email);
@@ -94,6 +97,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("register/complete")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Завершение регистрации пользователя")]
         public async Task<IActionResult> UserCompleteRegister([FromBody] UserCompleteRegisterDTO dto)
         {
             var otp = await _context.VerificationCodeItems.Where(x => x.Email == dto.Email && !x.IsInvalidated && x.ExpiresAt > DateTime.UtcNow)
@@ -155,6 +159,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("login")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Вход пользователя")]
         public async Task<IActionResult> UserLogin([FromBody] UserLoginDTO dto)
         {
             var userItem = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Login || i.PhoneNum == dto.Login);
@@ -181,6 +186,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("forgot-password")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Отправка ссылки для сброса пароля")]
         public async Task<IActionResult> SendResetPasswordURL([FromBody] UserResetDTO dto)
         {
             var user = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Email);
@@ -222,6 +228,7 @@ namespace abibas_back.Controllers
         /// <param name="dto">DTO со сменой пароля (с валидацией)</param>
         /// <returns></returns>
         [HttpPatch("reset-password")]
+        [SwaggerOperation(Description = "Сброс пароля")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDTO dto)
         {
             byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(dto.ResetToken));
@@ -257,6 +264,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpPost("refresh")]
         [EnableRateLimiting("IpRateLimit")]
+        [SwaggerOperation(Description = "Ротация рефреш токена")]
         public async Task<IActionResult> UpdateRefreshToken([FromBody]RefreshTokenDTO dto)
         {
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dto.Token)));
@@ -288,6 +296,7 @@ namespace abibas_back.Controllers
         /// <param name="dto">DTO рефреш токена</param>
         /// <returns></returns>
         [HttpPost("logout")]
+        [SwaggerOperation(Description = "Выход из аккаунта (обнуление рефреша [Stateful])")]
         public async Task<IActionResult> Logout([FromBody] RefreshTokenDTO dto)
         {
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dto.Token)));

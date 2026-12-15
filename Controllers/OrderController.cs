@@ -23,9 +23,7 @@ namespace abibas_back.Controllers
         [HttpPost]
         [Route("create_order")]
         [Authorize]
-        //[SwaggerOperation(Summary = "Создает заказ. (Поля заполнять только при изменении в Cart Page!)",
-        //                Description = "Формат: { \"Item1\": 1, \"Item2\": 1}. " +
-        //    "Где \"Item1\" - ID продукта, \"Item2\" - его измененное количество")]
+        [SwaggerOperation(Description = "Создание заказа")]
         public async Task<IActionResult> CreateOrderAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -72,6 +70,7 @@ namespace abibas_back.Controllers
         [HttpGet]
         [Route("get_active_orders")]
         [Authorize]
+        [SwaggerOperation(Description = "Получение активных заказов")]
         public async Task<ActionResult<OrderItemDTO>> GetActiveOrdersAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -115,6 +114,7 @@ namespace abibas_back.Controllers
         [HttpGet]
         [Route("get_all_orders")]
         [Authorize]
+        [SwaggerOperation(Description = "Получение всех заказов")]
         public async Task<ActionResult<OrderItemDTO>> GetAllOrdersAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");

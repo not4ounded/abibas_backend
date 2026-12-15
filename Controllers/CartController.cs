@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.EntityFrameworkCore;
+using Swashbuckle.AspNetCore.Annotations;
 using System.Security.Claims;
 
 namespace abibas_back.Controllers
@@ -25,6 +26,7 @@ namespace abibas_back.Controllers
         [HttpPost]
         [Route("add_item")]
         [Authorize]
+        [SwaggerOperation(Description = "Добавление товара в корзину (JWT)")]
         public async Task<IActionResult> AddToCartAsync([FromBody] AddToCartDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
@@ -80,6 +82,7 @@ namespace abibas_back.Controllers
 
         [HttpDelete]
         [Route("remove_item")]
+        [SwaggerOperation(Description = "Удаление товара из корзины (JWT)")]
         [Authorize]
         public async Task<IActionResult> RemoveFromCartAsync([FromBody] RemoveFromCartDTO dto)
         {
@@ -109,6 +112,7 @@ namespace abibas_back.Controllers
 
         [HttpPatch]
         [Route("update_cart")]
+        [SwaggerOperation(Description = "Обновление количества товара в корзине (JWT)")]
         [Authorize]
         public async Task<IActionResult> UpdateCartAsync([FromBody] UpdateCartItemDTO dto)
         {
@@ -158,7 +162,8 @@ namespace abibas_back.Controllers
         [HttpGet]
         [Route("get_cart")]
         [Authorize]
-        public async Task<ActionResult<CartResponseDTO>> GetCartByIdAsync()
+        [SwaggerOperation(Description = "Получение содержимого корзины (JWT)")]
+        public async Task<ActionResult<CartResponseDTO>> GetCartAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
