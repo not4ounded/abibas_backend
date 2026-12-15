@@ -1,6 +1,4 @@
-﻿using abibas_back.Models;
-
-namespace abibas_back.DTOs
+﻿namespace abibas_back.DTOs
 {
     public class RefreshTokenDTO
     {

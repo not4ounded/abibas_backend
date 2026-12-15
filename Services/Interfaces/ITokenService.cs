@@ -1,5 +1,4 @@
 ﻿using abibas_back.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace abibas_back.Services.Interfaces
 {

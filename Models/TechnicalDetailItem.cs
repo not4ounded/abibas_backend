@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Metadata.Conventions;
-
-namespace abibas_back.Models
+﻿namespace abibas_back.Models
 {
     /// <summary>
     /// Product details model

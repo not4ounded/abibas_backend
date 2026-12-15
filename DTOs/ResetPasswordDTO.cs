@@ -1,7 +1,4 @@
-﻿using abibas_back.Models;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Serialization;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {

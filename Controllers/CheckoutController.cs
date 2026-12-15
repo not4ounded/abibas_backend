@@ -1,4 +1,5 @@
 ﻿using abibas_back.DTOs;
+using abibas_back.Enums;
 using abibas_back.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -29,6 +30,7 @@ namespace abibas_back.Controllers
                 return Unauthorized("Сессия недействительна");
 
             var cartItems = await _context.CartItems
+                .AsNoTracking()
                 .Include(p => p.ProductItem)
                 .Where(c => c.UserItemId == userId)
                 .Select(m => new CartItemDTO
@@ -36,6 +38,8 @@ namespace abibas_back.Controllers
                     UserItemId = m.UserItemId,
                     ProductItemId = m.ProductItemId,
                     CartItemId = m.Id,
+                    Title = m.ProductItem.Title,
+                    Price = m.ProductItem.Price,
                     Quantity = m.Quantity,
                     SelectedSize = m.SelectedSize,
                     SelectedColor = m.SelectedColor,
@@ -53,13 +57,20 @@ namespace abibas_back.Controllers
             decimal cartTotalPrice = 0;
             foreach (var cartItem in cartItems)
             {
-                cartTotalPrice += cartItem.ProductItem.Price * cartItem.Quantity;
+                cartTotalPrice += cartItem.Price * cartItem.Quantity;
             }
+
+            List<DeliveryTypeDTO> deliveryTypes = new()
+            {
+                new DeliveryTypeDTO { DeliveryType = nameof(DeliveryType.Standard), Price = 0 },
+                new DeliveryTypeDTO { DeliveryType = nameof(DeliveryType.Quick), Price = 1500 }
+            };
 
             var checkoutSummary = new CheckoutSummaryDTO
             {
                 CartItems = cartItems,
-                CartTotalPrice = cartTotalPrice
+                CartTotalPrice = cartTotalPrice,
+                DeliveryTypes = deliveryTypes
             };
 
             return Ok(new { Message = "Итоги оформления заказа получены", Summary = checkoutSummary });

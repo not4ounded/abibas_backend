@@ -1,5 +1,4 @@
 ﻿using abibas_back.Enums;
-using abibas_back.Models;
 
 namespace abibas_back.DTOs
 {
