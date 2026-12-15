@@ -8,6 +8,8 @@ namespace abibas_back.DTOs
         public long UserItemId { get; set; }
         public long CartItemId { get; set; }
         public long ProductItemId {  get; set; }
+        public string Title { get; set; } = null!;
+        public decimal Price { get; set; }
         public int Quantity { get; set; }
         public SizeItem SelectedSize { get; set; }
         public ColorItem SelectedColor { get; set; }

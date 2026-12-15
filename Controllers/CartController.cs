@@ -182,6 +182,8 @@ namespace abibas_back.Controllers
                     CartItemId = x.Id,
                     UserItemId = userId,
                     ProductItemId = x.ProductItemId,
+                    Title = x.ProductItem.Title,
+                    Price = x.ProductItem.Price,
                     Quantity = x.Quantity,
                     SelectedSize = x.SelectedSize,
                     SelectedColor = x.SelectedColor,

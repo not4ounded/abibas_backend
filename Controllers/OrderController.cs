@@ -24,7 +24,7 @@ namespace abibas_back.Controllers
         [Route("create_order")]
         [Authorize]
         [SwaggerOperation(Description = "Создание заказа")]
-        public async Task<IActionResult> CreateOrderAsync()
+        public async Task<IActionResult> CreateOrderAsync([FromBody] CheckoutProcessDTO dto)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 

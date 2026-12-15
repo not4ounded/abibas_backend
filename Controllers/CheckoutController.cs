@@ -18,22 +18,6 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
-        [HttpPost]
-        [Authorize]
-        [HttpPost("process")]
-        public async Task<IActionResult> ProccessCheckoutAsync([FromBody] CheckoutProcessDTO dto)
-        {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
-                return Unauthorized("Сессия недействительна");
-
-
-            
-
-            return Ok(new { Message = "Процесс оформления заказа завершен" });
-        }
-
         [HttpGet]
         [Route("summary")]
         [Authorize]
@@ -44,7 +28,41 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            return Ok(new { Message = "Итоги оформления заказа получены" });
+            var cartItems = await _context.CartItems
+                .Include(p => p.ProductItem)
+                .Where(c => c.UserItemId == userId)
+                .Select(m => new CartItemDTO
+                {
+                    UserItemId = m.UserItemId,
+                    ProductItemId = m.ProductItemId,
+                    CartItemId = m.Id,
+                    Quantity = m.Quantity,
+                    SelectedSize = m.SelectedSize,
+                    SelectedColor = m.SelectedColor,
+                    ImageUrl = m.ProductItem.ProductImages
+                                .Where(i => i.SortOrder == 1)
+                                .Select(u => u.URL)
+                                .FirstOrDefault(),
+                    InStock = m.ProductItem.StockQuantity > 0 ? true : false
+                })
+                .ToListAsync();
+
+            if (cartItems.Count == 0)
+                return BadRequest("Корзина пуста");
+
+            decimal cartTotalPrice = 0;
+            foreach (var cartItem in cartItems)
+            {
+                cartTotalPrice += cartItem.ProductItem.Price * cartItem.Quantity;
+            }
+
+            var checkoutSummary = new CheckoutSummaryDTO
+            {
+                CartItems = cartItems,
+                CartTotalPrice = cartTotalPrice
+            };
+
+            return Ok(new { Message = "Итоги оформления заказа получены", Summary = checkoutSummary });
         }
     }
 }
