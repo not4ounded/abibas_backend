@@ -42,7 +42,7 @@
     
     public enum DeliveryType
     {
-        Basic = 1,
+        Standard = 1,
         Quick
     }
     

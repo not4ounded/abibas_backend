@@ -3,9 +3,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
-    public class CheckoutDTO
+    public class CheckoutProcessDTO
     {
-        public long UserItemId { get; set; }
         [Required] public string Region { get; set; } = string.Empty;
         [Required] public string City { get; set; } = string.Empty;
         [Required] public string Street { get; set; } = string.Empty;
@@ -18,8 +17,6 @@ namespace abibas_back.DTOs
         [Required] public string CardExpired { get; set; } = string.Empty;
         [Length(3, 3, ErrorMessage = "Введите корректный CVV")]
         [Required] public string CVV { get; set; } = string.Empty;
-        public decimal TotalPrice { get; set; }
-        public OrderStatus Status { get; set; }
         public string? PromoCode { get; set; }
     }
 }

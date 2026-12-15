@@ -14,7 +14,6 @@ namespace abibas_back.Models
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<PaymentMethod> PaymentMethods { get; set; }
         public DbSet<TechnicalDetailItem> TechnicalDetailItems { get; set; }
-        public DbSet<CheckoutItem> CheckoutItems { get; set; }
         public DbSet<ProductImage> ProductImages { get; set; }
         public DbSet<VerificationCodeItem> VerificationCodeItems { get; set; }
         public DbSet<RefreshTokenItem> RefreshTokenItems { get; set; }

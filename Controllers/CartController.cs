@@ -112,7 +112,7 @@ namespace abibas_back.Controllers
 
         [HttpPatch]
         [Route("update_cart")]
-        [SwaggerOperation(Description = "Обновление количества товара в корзине (JWT)")]
+        [SwaggerOperation(Description = "Обновление количества определенных товаров в корзине (JWT)")]
         [Authorize]
         public async Task<IActionResult> UpdateCartAsync([FromBody] UpdateCartItemDTO dto)
         {
@@ -185,6 +185,11 @@ namespace abibas_back.Controllers
                     Quantity = x.Quantity,
                     SelectedSize = x.SelectedSize,
                     SelectedColor = x.SelectedColor,
+                    ImageUrl = x.ProductItem.ProductImages
+                                .Where(i => i.SortOrder == 1)
+                                .Select(u => u.URL)
+                                .FirstOrDefault(),
+                    InStock = x.ProductItem.StockQuantity > 0 ? true : false
                 }).ToListAsync();
 
             var CartResponse = new CartResponseDTO
