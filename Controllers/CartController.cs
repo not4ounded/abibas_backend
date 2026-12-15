@@ -81,10 +81,10 @@ namespace abibas_back.Controllers
         }
 
         [HttpDelete]
-        [Route("remove_item")]
+        [Route("remove_item/{cartItemId:long}")]
         [SwaggerOperation(Description = "Удаление товара из корзины (JWT)")]
         [Authorize]
-        public async Task<IActionResult> RemoveFromCartAsync([FromBody] RemoveFromCartDTO dto)
+        public async Task<IActionResult> RemoveFromCartAsync([FromRoute] long cartItemId)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
@@ -94,7 +94,7 @@ namespace abibas_back.Controllers
             var cartItem = await _context.CartItems
                 .Include(p => p.ProductItem)
                 .Include(u => u.UserItem)
-                .FirstOrDefaultAsync(c => c.Id == dto.CartItemId && c.UserItemId == userId);
+                .FirstOrDefaultAsync(c => c.Id == cartItemId && c.UserItemId == userId);
 
             if (cartItem == null)
                 return NotFound("Продукт не найден в корзине");

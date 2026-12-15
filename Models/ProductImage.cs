@@ -9,6 +9,6 @@
         public string Caption { get; set; } = null!;
 
         public long ProductItemId {  get; set; }
-        public ProductItem Product { get; set; } = null!;
+        public ProductItem ProductItem { get; set; } = null!;
     }
 }

@@ -35,11 +35,11 @@ namespace abibas_back.Controllers
             var prodImages = await _context.ProductImages
                         .Where(i => i.ProductItemId == productId)
                         .AsNoTracking()
-                        .Select(i => new ProductImageDTO { ProductId = i.Id, URL = i.URL, Caption = i.Caption, SortOrder = i.SortOrder }).ToListAsync();
+                        .Select(i => new ProductImageDTO { URL = i.URL, Caption = i.Caption, SortOrder = i.SortOrder }).ToListAsync();
             var prodTechDetails = await _context.TechnicalDetailItems
                         .Where(i => i.ProductItemId == productId)
                         .AsNoTracking()
-                        .Select(i => new TechnicalDetailDTO { ProductId = i.ProductItemId, Name = i.Name, Value = i.Value, SortOrder = i.SortOrder }).ToListAsync();
+                        .Select(i => new TechnicalDetailDTO { Name = i.Name, Value = i.Value, SortOrder = i.SortOrder }).ToListAsync();
 
             if (prod is null) 
                 return NotFound("Продукт не найден");
@@ -52,7 +52,6 @@ namespace abibas_back.Controllers
 
             var res = new ProductDetailDTO
             {
-                Id = prod.Id,
                 Title = prod.Title,
                 Description = prod.Description,
                 ShortDescription = prod.ShortDescription,
@@ -70,7 +69,7 @@ namespace abibas_back.Controllers
                 TechnicalDetails = prodTechDetails
             };
 
-            return Ok(res);
+            return Ok(new { Message = $"ProductId: {productId}", Data = res });
         }
 
         /// <summary>
@@ -141,12 +140,12 @@ namespace abibas_back.Controllers
                 SortOrder = t.SortOrder
             }).ToList();
 
-            await _context.ProductItems.AddAsync(newProd);
             newProd.ProductImages = images;
             newProd.TechnicalDetails = techDetails;
+            await _context.ProductItems.AddAsync(newProd);
             await _context.SaveChangesAsync();
 
-            return Ok("Продукт успешно создан");
+            return Ok(new { Message = "Продукт успешно создан" });
         }
 
         /// <summary>
@@ -155,16 +154,16 @@ namespace abibas_back.Controllers
         /// <param name="dto">DTO продукта</param>
         /// <returns></returns>
         [HttpPut]
-        [Route("update_product")]
+        [Route("update_product/{productId:long}")]
         [Authorize(Roles = nameof(RoleStatus.AdminRole))]
         [SwaggerOperation(Description = "Обновление информации о продукте (JWT admin)")]
-        public async Task<IActionResult> UpdateProductAsync([FromBody] ProductDetailDTO dto)
+        public async Task<IActionResult> UpdateProductAsync([FromRoute] long productId, [FromBody] ProductDetailDTO dto)
         {
             if (string.IsNullOrWhiteSpace(dto.Title))
                 return BadRequest("Название не может быть пустым");
 
             var title = dto.Title.Trim();
-            
+
             if (dto.Price <= 0)
                 return BadRequest("Неверный ввод (price<=0)");
 
@@ -180,7 +179,7 @@ namespace abibas_back.Controllers
             var prod = await _context.ProductItems
                 .Include(i => i.ProductImages)
                 .Include(t => t.TechnicalDetails)
-                .FirstOrDefaultAsync(i => i.Id == dto.Id);
+                .FirstOrDefaultAsync(i => i.Id == productId);
 
             if (prod is null)
                 return NotFound("Продукт не найден");
@@ -202,7 +201,7 @@ namespace abibas_back.Controllers
             _context.ProductImages.RemoveRange(prod.ProductImages);
             _context.TechnicalDetailItems.RemoveRange(prod.TechnicalDetails);
 
-            var Images = prod.ProductImages.Select(i => new ProductImage
+            var Images = dto.Images.Select(i => new ProductImage
             {
                 ProductItemId = prod.Id,
                 URL = i.URL,
@@ -210,7 +209,7 @@ namespace abibas_back.Controllers
                 SortOrder = i.SortOrder
             }).ToList();
 
-            var TechDetails = prod.TechnicalDetails.Select(t => new TechnicalDetailItem
+            var TechDetails = dto.TechnicalDetails.Select(t => new TechnicalDetailItem
             {
                 ProductItemId = prod.Id,
                 Name = t.Name,
@@ -223,7 +222,7 @@ namespace abibas_back.Controllers
 
             await _context.SaveChangesAsync();
 
-            return Ok("Продукт успешно обновлен");
+            return Ok(new { Message = "Продукт успешно обновлен" });
         }
 
         /// <summary>
@@ -251,7 +250,7 @@ namespace abibas_back.Controllers
 
             await _context.SaveChangesAsync();
 
-            return Ok("Продукт успешно удален");
+            return Ok(new { Message = "Продукт успешно удален" });
         }
     }
 }
