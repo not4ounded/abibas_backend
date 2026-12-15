@@ -2,6 +2,6 @@
 {
     public class UpdateCartItemDTO
     {
-        public List<ValueTuple<int, int>> QuantityChanges { get; set; } = new();
+        public List<CartQuantityChangeDTO> QuantityChanges { get; set; } = new();
     }
 }

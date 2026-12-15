@@ -117,28 +117,38 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var cartItems = await _context.CartItems
-                .Include(s => s.ProductItem)
+            var userCart = await _context.CartItems
                 .Where(c => c.UserItemId == userId)
                 .ToListAsync();
+
+            if (userCart.Count == 0)
+                return BadRequest("Нет продуктов в корзине");
+
+            var stocks = await _context.ProductItems
+                .Where(p => userCart.Select(c => c.ProductItemId).Contains(p.Id))
+                .Select(a => new { a.Id, a.StockQuantity })
+                .ToDictionaryAsync(d => d.Id, l => l.StockQuantity);
 
             if (dto.QuantityChanges.Count == 0)
                 return BadRequest("Список изменений пуст");
 
-            if (dto.QuantityChanges.Any(q => q.Item2 <= 0))
+            if (dto.QuantityChanges.Any(q => q.NewQuantity <= 0))
                 return BadRequest("Количество не может быть меньше 1");
 
-            if (dto.QuantityChanges.Any(p => p.Item2 > cartItems.Select(q => q.ProductItem.StockQuantity).FirstOrDefault()))
-                return BadRequest("Не хватает товара на складе");
+            if (dto.QuantityChanges.Select(q => q.CartItemId).Distinct().Count() != dto.QuantityChanges.Count)
+                return BadRequest("Список изменений содержит дубликаты CartItemId");
 
-            try
+            var cartById = userCart.ToDictionary(c => c.Id);
+            foreach (var ch in dto.QuantityChanges)
             {
-                cartItems
-                .ForEach(i => i.Quantity = dto.QuantityChanges.First(q => q.Item1 == i.Id).Item2);
-            }
-            catch (NullReferenceException)
-            {
-                return BadRequest("Некорректные данные для обновления корзины");
+                if (!cartById.TryGetValue(ch.CartItemId, out var cartItem))
+                    return BadRequest($"Продукт с CartItemId {ch.CartItemId} не найден в корзине");
+                if (!stocks.TryGetValue(cartItem.ProductItemId, out var stockQuantity))
+                    return BadRequest($"Продукт с ProductItemId {cartItem.ProductItemId} не найден на складе");
+                if (ch.NewQuantity > stockQuantity)
+                    return BadRequest($"Недостаточно товара на складе для {ch.CartItemId}");
+
+                cartItem.Quantity = ch.NewQuantity;
             }
 
             await _context.SaveChangesAsync();
