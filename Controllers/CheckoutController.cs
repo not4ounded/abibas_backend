@@ -1,5 +1,8 @@
-﻿using abibas_back.Models;
+﻿using abibas_back.DTOs;
+using abibas_back.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace abibas_back.Controllers
 {
@@ -14,6 +17,17 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
+        [HttpPost]
+        [Authorize]
+        [HttpPost("process")]
+        public async Task<IActionResult> ProccessCheckoutAsync([FromBody] CheckoutDTO dto)
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+            return Ok(new { Message = "Процесс оформления заказа завершен" });
+        }
     }
 }
