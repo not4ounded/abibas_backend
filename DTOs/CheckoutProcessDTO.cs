@@ -11,7 +11,7 @@ namespace abibas_back.DTOs
         [Required, StringLength(10)] public string StreetNumber { get; set; } = string.Empty;
         [StringLength(10)] public string? ApartmentNumber { get; set; } = string.Empty;
         [EnumDataType(typeof(DeliveryType), ErrorMessage = "Некорректный тип доставки")]
-        public DeliveryType Delivery { get; set; }
+        public DeliveryType Delivery { get; set; } = DeliveryType.Standard;
         [CreditCard(ErrorMessage = "Введите корректный номер карты")]
         [Required] public string CreditCardNumber { get; set; } = string.Empty;
         [RegularExpression(@"^(0[1-9]|1[0-2])\/\d{2}(\d{2})?$", ErrorMessage = "Формат MM/YY")]

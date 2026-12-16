@@ -170,8 +170,7 @@ namespace abibas_back.Controllers
                 return NotFound("У пользователя нет вещей в корзине");
 
             var userCart = await _context.CartItems
-                .Include(p => p.ProductItem)
-                .Include(u => u.UserItem)
+                .AsNoTracking()
                 .Where(i => i.UserItemId == userId)
                 .Select(x => new CartItemDTO
                 {
@@ -181,6 +180,7 @@ namespace abibas_back.Controllers
                     Title = x.ProductItem.Title,
                     Price = x.ProductItem.Price,
                     Quantity = x.Quantity,
+                    IsFreeShipping = x.ProductItem.IsFreeShipping,
                     StockQuantity = x.ProductItem.StockQuantity,
                     SelectedSize = x.SelectedSize,
                     SelectedColor = x.SelectedColor,

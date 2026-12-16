@@ -12,6 +12,7 @@ namespace abibas_back.DTOs
         public decimal Price { get; set; }
         public int Quantity { get; set; }
         public int StockQuantity { get; set; }
+        public bool IsFreeShipping { get; set; }
         public SizeItem SelectedSize { get; set; }
         public ColorItem SelectedColor { get; set; }
         public string? ImageUrl { get; set; }

@@ -8,6 +8,7 @@ namespace abibas_back.DTOs
     /// </summary>
     public class ProductDetailDTO
     {
+        public long Id { get; set; }
         [Required] public string Title { get; set; } = string.Empty;
         [Required] public string Description { get; set; } = string.Empty;
         [Required] public string ShortDescription { get; set; } = string.Empty;

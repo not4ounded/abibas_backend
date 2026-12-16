@@ -52,6 +52,7 @@ namespace abibas_back.Controllers
 
             var res = new ProductDetailDTO
             {
+                Id = prod.Id,
                 Title = prod.Title,
                 Description = prod.Description,
                 ShortDescription = prod.ShortDescription,
@@ -68,7 +69,7 @@ namespace abibas_back.Controllers
                 TechnicalDetails = prodTechDetails
             };
 
-            return Ok(new { Message = $"ProductId: {productId}", Data = res });
+            return Ok(res);
         }
 
         /// <summary>

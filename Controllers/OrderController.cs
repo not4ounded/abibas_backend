@@ -1,4 +1,5 @@
 ﻿using abibas_back.DTOs;
+using abibas_back.Enums;
 using abibas_back.Models;
 using abibas_back.Services.Classes;
 using Microsoft.AspNetCore.Authorization;
@@ -31,6 +32,9 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
+            if (Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
+                return BadRequest("Не выбран тип доставки");
+
             var lines = await _context.CartItems
             .Where(c => c.UserItemId == userId)
             .Include(p => p.ProductItem)
@@ -39,7 +43,7 @@ namespace abibas_back.Controllers
                 ProductItemId = l.ProductItemId,
                 Title = l.ProductItem.Title,
                 Price = l.ProductItem.Price,
-                Quantity = l.Quantity,
+                Quantity = l.Quantity < l.ProductItem.StockQuantity ? l.Quantity : l.ProductItem.StockQuantity,
                 SelectedSize = l.SelectedSize,
                 SelectedColor = l.SelectedColor,
                 ImageUrl = l.ProductItem.ProductImages
@@ -73,23 +77,38 @@ namespace abibas_back.Controllers
                 Lines = lines
             };
 
+            var parts = dto.CardExpired.Split('/');
+            var mm = int.Parse(parts[0]);
+            var yy = int.Parse(parts[1]);
+            var year = yy < 100 ? 2000 + yy : yy;
+            if (new DateTime(year, mm, 1).AddMonths(1) <= DateTime.UtcNow)
+                return BadRequest("Срок действия карты истек");
+
             using var tx = await _context.Database.BeginTransactionAsync();
             try
             {
                 await _context.PaymentMethods.AddAsync(paymentMethod);
-                await _context.SaveChangesAsync();
                 orderItem.PaymentMethodId = paymentMethod.Id;
 
                 await _context.OrderItems.AddAsync(orderItem);
                 await _context.SaveChangesAsync();
 
+                await _context.ProductItems.Where(p => lines.Select(l => l.ProductItemId).Contains(p.Id))
+                    .ForEachAsync(p =>
+                    {
+                        var qty = lines.Where(q => q.ProductItemId == p.Id).Sum(l => l.Quantity);
+                        if (qty != null)
+                        {
+                            p.StockQuantity -= qty;
+                        }
+                    });
                 await _context.CartItems
                     .Where(i => i.ProductItemId == userId)
                     .ExecuteDeleteAsync();
 
                 await tx.CommitAsync();
 
-                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id, });
+                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id });
             }
             catch
             {
@@ -102,7 +121,7 @@ namespace abibas_back.Controllers
         [Route("remove_order/{orderId:long}")]
         [Authorize]
         [SwaggerOperation(Description = "Удаление заказа")]
-        public async Task<IActionResult> RemoveOrderAsync([FromRoute] long orderId)
+        public async Task<IActionResult> RemoveOrderAsync([FromRoute] long orderId, CancellationToken ct)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
@@ -120,13 +139,10 @@ namespace abibas_back.Controllers
             if (OrderStatusResolver.Resolve(order.CreatedAt) != Enums.OrderStatus.InProgress)
                 return BadRequest("Невозможно удалить заказ, который уже завершен");
 
-            if (order.PaymentMethod.Id != default && order.PaymentMethod.Last4 != string.Empty)
-                _context.PaymentMethods.RemoveRange(order.PaymentMethod);
-
             _context.OrderLineItems.RemoveRange(order.Lines);
             _context.OrderItems.Remove(order);
 
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
 
             return Ok(new { Message = "Заказ успешно удален", OrderId = orderId });
         }
@@ -135,16 +151,15 @@ namespace abibas_back.Controllers
         [Route("get_active_orders")]
         [Authorize]
         [SwaggerOperation(Description = "Получение активных заказов")]
-        public async Task<ActionResult<OrderItemDTO>> GetActiveOrdersAsync()
+        public async Task<ActionResult<OrderItemDTO>> GetActiveOrdersAsync(CancellationToken ct)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            var userName = User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
             var orders = await _context.OrderItems.Where(o => o.UserItemId == userId)
-                .Include(u => u.UserItem)
+                .OrderByDescending(o => o.CreatedAt)
                 .AsNoTracking()
                 .Select(s => new OrderItemDTO
                 {
@@ -162,9 +177,9 @@ namespace abibas_back.Controllers
                         SelectedColor = t.SelectedColor,
                         ImageUrl = t.ImageUrl
                     }).ToList()
-                }).ToListAsync();
+                }).ToListAsync(ct);
 
-            if (orders is null || orders.Count == 0)
+            if (orders.Count == 0)
                 return NotFound("У пользователя нет заказов");
 
             var activeOrders = orders
@@ -173,25 +188,24 @@ namespace abibas_back.Controllers
             if (activeOrders is null || activeOrders.Count == 0)
                 return NotFound("У пользователя нет активных заказов");
 
-            return Ok(new { Message = $"Активные заказы пользователя {userName}", ActiveOrders = activeOrders});
+            return Ok(activeOrders);
         }
 
         [HttpGet]
         [Route("get_all_orders")]
         [Authorize]
         [SwaggerOperation(Description = "Получение всех заказов")]
-        public async Task<ActionResult<OrderItemDTO>> GetAllOrdersAsync()
+        public async Task<ActionResult<OrderItemDTO>> GetAllOrdersAsync(CancellationToken ct)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            var userName = User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
             var allOrders = await _context.OrderItems
+                .OrderByDescending(o => o.CreatedAt)
                 .AsNoTracking()
                 .Where(u => u.UserItemId == userId)
-                .Include(u => u.UserItem)
                 .Select(i => new OrderItemDTO
                 {
                     Id = i.Id,
@@ -208,12 +222,12 @@ namespace abibas_back.Controllers
                         SelectedColor = t.SelectedColor,
                         ImageUrl = t.ImageUrl
                     }).ToList()
-                }).ToListAsync();
+                }).ToListAsync(ct);
 
             if (allOrders is null || allOrders.Count == 0)
-                return NotFound("У вас еще не было заказов");
+                return Ok(new {});
 
-            return Ok(new { Message = $"Все заказы пользователя {userName}", AllOrders = allOrders});
+            return Ok(allOrders);
         }
     }
 }

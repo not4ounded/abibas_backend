@@ -31,7 +31,6 @@ namespace abibas_back.Controllers
 
             var cartItems = await _context.CartItems
                 .AsNoTracking()
-                .Include(p => p.ProductItem)
                 .Where(c => c.UserItemId == userId)
                 .Select(m => new CartItemDTO
                 {
@@ -42,6 +41,7 @@ namespace abibas_back.Controllers
                     Price = m.ProductItem.Price,
                     Quantity = m.Quantity,
                     StockQuantity = m.ProductItem.StockQuantity,
+                    IsFreeShipping = m.ProductItem.IsFreeShipping,
                     SelectedSize = m.SelectedSize,
                     SelectedColor = m.SelectedColor,
                     ImageUrl = m.ProductItem.ProductImages

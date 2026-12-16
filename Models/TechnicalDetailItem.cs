@@ -14,6 +14,6 @@
 
         public string Value { get; set; } = null!;
 
-        public int SortOrder {  get; set; }
+        public int SortOrder { get; set; } = 1;
     }
 }

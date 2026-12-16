@@ -5,7 +5,7 @@
         public long Id { get; set; }
 
         public string URL { get; set; } = null!;
-        public int SortOrder {  get; set; }
+        public int SortOrder { get; set; } = 1;
         public string Caption { get; set; } = null!;
 
         public long ProductItemId {  get; set; }

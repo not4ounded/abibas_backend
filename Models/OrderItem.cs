@@ -1,5 +1,4 @@
 ﻿using abibas_back.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Models
 {
@@ -17,7 +16,7 @@ namespace abibas_back.Models
         public string City { get; set; } = string.Empty;
         public string Street { get; set; } = string.Empty;
         public string StreetNumber { get; set; } = string.Empty;
-        public string? ApartmentNumber { get; set; } = string.Empty;
+        public string ApartmentNumber { get; set; } = string.Empty;
         public DeliveryType Delivery { get; set; }
 
         public List<OrderLineItem> Lines { get; set; } = new();
