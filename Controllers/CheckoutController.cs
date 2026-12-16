@@ -41,6 +41,7 @@ namespace abibas_back.Controllers
                     Title = m.ProductItem.Title,
                     Price = m.ProductItem.Price,
                     Quantity = m.Quantity,
+                    StockQuantity = m.ProductItem.StockQuantity,
                     SelectedSize = m.SelectedSize,
                     SelectedColor = m.SelectedColor,
                     ImageUrl = m.ProductItem.ProductImages

@@ -31,11 +31,6 @@ namespace abibas_back.Controllers
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            var orderExists = await _context.OrderItems.AnyAsync(o => o.UserItemId == userId);
-
-            if (orderExists)
-                return BadRequest("Заказ уже создан");
-
             var lines = await _context.CartItems
             .Where(c => c.UserItemId == userId)
             .Include(p => p.ProductItem)
@@ -54,17 +49,76 @@ namespace abibas_back.Controllers
             })
             .ToListAsync();
 
+            if (lines is null || lines.Count == 0)
+                return BadRequest("Корзина пуста");
+
+            string last4 = dto.CreditCardNumber[^4..];
+
+            var paymentMethod = new PaymentMethod
+            {
+                UserItemId = userId,
+                Last4 = last4,
+                Brand = DetectCardBrand.DetectBrand(dto.CreditCardNumber)
+            };
+
             var orderItem = new OrderItem
             {
                 UserItemId = userId,
-                Status = Enums.OrderStatus.InProgress,
                 Lines = lines
             };
 
-            await _context.OrderItems.AddAsync(orderItem);
+            using var tx = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                await _context.PaymentMethods.AddAsync(paymentMethod);
+                await _context.SaveChangesAsync();
+                orderItem.PaymentMethodId = paymentMethod.Id;
+
+                await _context.OrderItems.AddAsync(orderItem);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id, 
+                                 });
+            }
+            catch
+            {
+                await tx.RollbackAsync();
+                throw;
+            }
+        }
+
+        [HttpDelete]
+        [Route("remove_order/{orderId:long}")]
+        [Authorize]
+        [SwaggerOperation(Description = "Удаление заказа")]
+        public async Task<IActionResult> RemoveOrderAsync([FromRoute] long orderId)
+        {
+            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+
+            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+                return Unauthorized("Сессия недействительна");
+
+            var order = await _context.OrderItems
+                .Include(o => o.Lines)
+                .Include(o => o.PaymentMethod)
+                .FirstOrDefaultAsync(o => o.Id == orderId && o.UserItemId == userId);
+
+            if (order is null)
+                return NotFound("Заказ не найден");
+
+            if (OrderStatusResolver.Resolve(order.CreatedAt) != Enums.OrderStatus.InProgress)
+                return BadRequest("Невозможно удалить заказ, который уже завершен");
+
+            if (order.PaymentMethod.Id != default && order.PaymentMethod.Last4 != string.Empty)
+                _context.PaymentMethods.RemoveRange(order.PaymentMethod);
+
+            _context.OrderLineItems.RemoveRange(order.Lines);
+            _context.OrderItems.Remove(order);
+
             await _context.SaveChangesAsync();
 
-            return Ok("Заказ успешно создан");
+            return Ok(new { Message = "Заказ успешно удален", OrderId = orderId });
         }
 
         [HttpGet]

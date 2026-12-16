@@ -47,64 +47,6 @@ namespace abibas_back.Migrations
                     b.ToTable("CartItems");
                 });
 
-            modelBuilder.Entity("abibas_back.Models.CheckoutItem", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ApartmentNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CVV")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CardExpired")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("CreditCardNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Delivery")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("PromoCode")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Region")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Street")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("StreetNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("TotalPrice")
-                        .HasColumnType("TEXT");
-
-                    b.Property<long>("UserItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CheckoutItems");
-                });
-
             modelBuilder.Entity("abibas_back.Models.CommentItem", b =>
                 {
                     b.Property<long>("Id")
@@ -142,6 +84,9 @@ namespace abibas_back.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("PaymentMethodId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
@@ -149,6 +94,9 @@ namespace abibas_back.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PaymentMethodId")
+                        .IsUnique();
 
                     b.HasIndex("UserItemId");
 
@@ -192,7 +140,7 @@ namespace abibas_back.Migrations
 
                     b.HasIndex("ProductItemId");
 
-                    b.ToTable("OrderLineItem");
+                    b.ToTable("OrderLineItems");
                 });
 
             modelBuilder.Entity("abibas_back.Models.PasswordResetTokenItem", b =>
@@ -235,14 +183,12 @@ namespace abibas_back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PaymentToken")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<long>("UserItemId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserItemId");
 
                     b.ToTable("PaymentMethods");
                 });
@@ -515,11 +461,17 @@ namespace abibas_back.Migrations
 
             modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
                 {
+                    b.HasOne("abibas_back.Models.PaymentMethod", "PaymentMethod")
+                        .WithOne("OrderItem")
+                        .HasForeignKey("abibas_back.Models.OrderItem", "PaymentMethodId");
+
                     b.HasOne("abibas_back.Models.UserItem", "UserItem")
                         .WithMany()
                         .HasForeignKey("UserItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("PaymentMethod");
 
                     b.Navigation("UserItem");
                 });
@@ -554,15 +506,26 @@ namespace abibas_back.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("abibas_back.Models.PaymentMethod", b =>
+                {
+                    b.HasOne("abibas_back.Models.UserItem", "UserItem")
+                        .WithMany()
+                        .HasForeignKey("UserItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserItem");
+                });
+
             modelBuilder.Entity("abibas_back.Models.ProductImage", b =>
                 {
-                    b.HasOne("abibas_back.Models.ProductItem", "Product")
+                    b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
                         .WithMany("ProductImages")
                         .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("ProductItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.RefreshTokenItem", b =>
@@ -578,18 +541,23 @@ namespace abibas_back.Migrations
 
             modelBuilder.Entity("abibas_back.Models.TechnicalDetailItem", b =>
                 {
-                    b.HasOne("abibas_back.Models.ProductItem", "Product")
+                    b.HasOne("abibas_back.Models.ProductItem", "ProductItem")
                         .WithMany("TechnicalDetails")
                         .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("ProductItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("abibas_back.Models.PaymentMethod", b =>
+                {
+                    b.Navigation("OrderItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductItem", b =>

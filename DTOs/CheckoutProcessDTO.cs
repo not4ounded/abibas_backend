@@ -5,18 +5,18 @@ namespace abibas_back.DTOs
 {
     public class CheckoutProcessDTO
     {
-        [Required] public string Region { get; set; } = string.Empty;
-        [Required] public string City { get; set; } = string.Empty;
-        [Required] public string Street { get; set; } = string.Empty;
-        [Required] public string StreetNumber { get; set; } = string.Empty;
-        [RegularExpression("^[0-9]{4}$")]
-        [Required] public string ApartmentNumber { get; set; } = string.Empty;
+        [Required, StringLength(50)] public string Region { get; set; } = string.Empty;
+        [Required, StringLength(100)] public string City { get; set; } = string.Empty;
+        [Required, StringLength(100)] public string Street { get; set; } = string.Empty;
+        [Required, StringLength(10)] public string StreetNumber { get; set; } = string.Empty;
+        [StringLength(10)] public string? ApartmentNumber { get; set; } = string.Empty;
+        [EnumDataType(typeof(DeliveryType), ErrorMessage = "Некорректный тип доставки")]
         public DeliveryType Delivery { get; set; }
         [CreditCard(ErrorMessage = "Введите корректный номер карты")]
         [Required] public string CreditCardNumber { get; set; } = string.Empty;
-        [RegularExpression(@"^((1[0-2])|([0-9]))\/\d{2}$")]
+        [RegularExpression(@"^(0[1-9]|1[0-2])\/\d{2}(\d{2})?$", ErrorMessage = "Формат MM/YY")]
         [Required] public string CardExpired { get; set; } = string.Empty;
-        [Length(3, 3, ErrorMessage = "Введите корректный CVV")]
-        [Required] public string CVV { get; set; } = string.Empty;
+        [Required, RegularExpression(@"^\d{3,4}$", ErrorMessage = "Введите корректный CVV (3-4 цифры)")]
+        public string CVV { get; set; } = string.Empty;
     }
 }

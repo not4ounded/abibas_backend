@@ -7,8 +7,10 @@ namespace abibas_back.Models
         public long Id { get; set; }
         public long UserItemId { get; set; }
         public UserItem UserItem { get; set; } = null!;
-        public OrderStatus Status { get; set; }
+        public OrderStatus Status { get; set; } = OrderStatus.InProgress;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public long? PaymentMethodId { get; set; }
+        public PaymentMethod? PaymentMethod { get; set; } = null!;
         public List<OrderLineItem> Lines { get; set; } = new();
     }
 }

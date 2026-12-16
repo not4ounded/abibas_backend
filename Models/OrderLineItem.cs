@@ -17,6 +17,5 @@ namespace abibas_back.Models
         public ColorItem SelectedColor { get; set; }
 
         public string? ImageUrl { get; set; }
-
     }
 }

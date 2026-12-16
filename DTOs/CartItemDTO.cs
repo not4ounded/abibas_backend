@@ -11,6 +11,7 @@ namespace abibas_back.DTOs
         public string Title { get; set; } = null!;
         public decimal Price { get; set; }
         public int Quantity { get; set; }
+        public int StockQuantity { get; set; }
         public SizeItem SelectedSize { get; set; }
         public ColorItem SelectedColor { get; set; }
         public string? ImageUrl { get; set; }
