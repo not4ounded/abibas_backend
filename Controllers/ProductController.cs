@@ -59,7 +59,6 @@ namespace abibas_back.Controllers
                 Price = prod.Price,
                 AverageRating = prod.AverageRating,
                 IsFreeShipping = prod.IsFreeShipping,
-                IsFreeShippingAndReturns = prod.IsFreeShippingAndReturns,
                 Color = prod.ProductColor,
                 ProductTypes = prod.ProductTypes,
                 ProductTags = prod.ProductTags,
@@ -100,10 +99,6 @@ namespace abibas_back.Controllers
             if (dto.Images is null || dto.Images.Count == 0)
                 return BadRequest("Должна быть минимум одна фотография");
 
-            if (dto.IsFreeShipping == true && dto.IsFreeShippingAndReturns == true)
-                return BadRequest("Невозможно выбрать одновременно несколько типов доставки \n" +
-                    "Один из трех: платный, бесплатный (без возврата), бесплатный (с возвратом)");
-
             bool exists = await _context.ProductItems.AnyAsync(i => i.Title == title);
 
             if (exists)
@@ -118,7 +113,6 @@ namespace abibas_back.Controllers
                 Price = dto.Price,
                 StockQuantity = dto.StockQuantity,
                 IsFreeShipping = dto.IsFreeShipping,
-                IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns,
                 ProductColor = dto.Color,
                 ProductTypes = dto.ProductTypes,
                 ProductTags = dto.ProductTags,
@@ -191,7 +185,6 @@ namespace abibas_back.Controllers
             prod.StockQuantity = dto.StockQuantity;
             prod.AverageRating = dto.AverageRating;
             prod.IsFreeShipping = dto.IsFreeShipping;
-            prod.IsFreeShippingAndReturns = dto.IsFreeShippingAndReturns;
             prod.ProductColor = dto.Color;
             prod.ProductTypes = dto.ProductTypes;
             prod.ProductTags = dto.ProductTags;

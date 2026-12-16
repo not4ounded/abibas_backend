@@ -19,7 +19,6 @@ namespace abibas_back.Models
         public List<Types> ProductTypes { get; set; } = new();
         public ColorItem ProductColor { get; set; }
         public bool IsFreeShipping {  get; set; }
-        public bool IsFreeShippingAndReturns {  get; set; }
         public List<ProductImage> ProductImages { get; set; } = new();  
         public List<TechnicalDetailItem> TechnicalDetails { get; set; } = new();
         public List<Tag> ProductTags { get; set; } = new();

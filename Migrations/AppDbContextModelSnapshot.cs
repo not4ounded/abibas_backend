@@ -276,9 +276,6 @@ namespace abibas_back.Migrations
                     b.Property<bool>("IsFreeShipping")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("IsFreeShippingAndReturns")
-                        .HasColumnType("INTEGER");
-
                     b.Property<decimal>("Price")
                         .HasColumnType("TEXT");
 

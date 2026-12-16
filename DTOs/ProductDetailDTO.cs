@@ -15,7 +15,6 @@ namespace abibas_back.DTOs
         public decimal Price { get; set; }
         public double AverageRating { get; set; }
         public bool IsFreeShipping { get; set; }
-        public bool IsFreeShippingAndReturns { get; set; }
         public Category CurrentCategory { get; set; }
         public ColorItem Color { get; set; }
         public List<Types> ProductTypes { get; set; } = new();

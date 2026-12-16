@@ -39,7 +39,7 @@ namespace abibas_back.Controllers
                 ProductItemId = l.ProductItemId,
                 Title = l.ProductItem.Title,
                 Price = l.ProductItem.Price,
-                Quantity = l.ProductItem.StockQuantity,
+                Quantity = l.Quantity,
                 SelectedSize = l.SelectedSize,
                 SelectedColor = l.SelectedColor,
                 ImageUrl = l.ProductItem.ProductImages
@@ -64,6 +64,12 @@ namespace abibas_back.Controllers
             var orderItem = new OrderItem
             {
                 UserItemId = userId,
+                Region = dto.Region,
+                City = dto.City,
+                Street = dto.Street,
+                StreetNumber = dto.StreetNumber,
+                ApartmentNumber = dto.ApartmentNumber,
+                Delivery = dto.Delivery,
                 Lines = lines
             };
 
@@ -76,10 +82,14 @@ namespace abibas_back.Controllers
 
                 await _context.OrderItems.AddAsync(orderItem);
                 await _context.SaveChangesAsync();
+
+                await _context.CartItems
+                    .Where(i => i.ProductItemId == userId)
+                    .ExecuteDeleteAsync();
+
                 await tx.CommitAsync();
 
-                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id, 
-                                 });
+                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id, });
             }
             catch
             {
@@ -128,6 +138,7 @@ namespace abibas_back.Controllers
         public async Task<ActionResult<OrderItemDTO>> GetActiveOrdersAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userName = User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
@@ -162,7 +173,7 @@ namespace abibas_back.Controllers
             if (activeOrders is null || activeOrders.Count == 0)
                 return NotFound("У пользователя нет активных заказов");
 
-            return Ok(activeOrders);
+            return Ok(new { Message = $"Активные заказы пользователя {userName}", ActiveOrders = activeOrders});
         }
 
         [HttpGet]
@@ -172,6 +183,7 @@ namespace abibas_back.Controllers
         public async Task<ActionResult<OrderItemDTO>> GetAllOrdersAsync()
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userName = User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
@@ -201,7 +213,7 @@ namespace abibas_back.Controllers
             if (allOrders is null || allOrders.Count == 0)
                 return NotFound("У вас еще не было заказов");
 
-            return Ok(allOrders);
+            return Ok(new { Message = $"Все заказы пользователя {userName}", AllOrders = allOrders});
         }
     }
 }
