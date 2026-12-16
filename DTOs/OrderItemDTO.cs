@@ -1,5 +1,4 @@
 ﻿using abibas_back.Enums;
-
 namespace abibas_back.DTOs
 {
     public class OrderItemDTO
@@ -9,5 +8,6 @@ namespace abibas_back.DTOs
         public OrderStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<OrderLineDTO> Lines { get; set; } = new();
+        public PaymentMethodDTO Payment { get; set; }
     }
 }

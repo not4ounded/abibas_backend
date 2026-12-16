@@ -1,4 +1,5 @@
 ﻿using abibas_back.Enums;
+using abibas_back.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs

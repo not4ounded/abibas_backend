@@ -82,6 +82,7 @@ namespace abibas_back.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ApartmentNumber")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("City")
@@ -205,12 +206,7 @@ namespace abibas_back.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("UserItemId")
-                        .HasColumnType("INTEGER");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("UserItemId");
 
                     b.ToTable("PaymentMethods");
                 });
@@ -523,17 +519,6 @@ namespace abibas_back.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("abibas_back.Models.PaymentMethod", b =>
-                {
-                    b.HasOne("abibas_back.Models.UserItem", "UserItem")
-                        .WithMany()
-                        .HasForeignKey("UserItemId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("UserItem");
                 });
 
             modelBuilder.Entity("abibas_back.Models.ProductImage", b =>

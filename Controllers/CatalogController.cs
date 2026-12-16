@@ -55,7 +55,8 @@ namespace abibas_back.Controllers
                 ShortDescription = x.ShortDescription,
                 Price = x.Price,
                 ImageURL = x.ProductImages
-                            .Where(y => y.ProductItemId == x.Id && y.SortOrder == 1)
+                            .OrderBy(s => s.SortOrder)
+                            .Where(y => y.ProductItemId == x.Id)
                             .Select(z => z.URL).FirstOrDefault(),
                 ColorItem = x.ProductColor,
                 Tags = x.ProductTags

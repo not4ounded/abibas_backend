@@ -45,7 +45,7 @@ namespace abibas_back.Controllers
                     SelectedSize = m.SelectedSize,
                     SelectedColor = m.SelectedColor,
                     ImageUrl = m.ProductItem.ProductImages
-                                .Where(i => i.SortOrder == 1)
+                                .OrderBy(s => s.SortOrder)
                                 .Select(u => u.URL)
                                 .FirstOrDefault(),
                     InStock = m.ProductItem.StockQuantity > 0 ? true : false

@@ -25,14 +25,14 @@ namespace abibas_back.Controllers
         [Route("create_order")]
         [Authorize]
         [SwaggerOperation(Description = "Создание заказа")]
-        public async Task<IActionResult> CreateOrderAsync([FromBody] CheckoutProcessDTO dto)
+        public async Task<IActionResult> CreateOrderAsync([FromBody] CheckoutProcessDTO dto, CancellationToken ct = default)
         {
             var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
 
             if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
                 return Unauthorized("Сессия недействительна");
 
-            if (Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
+            if (!Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
                 return BadRequest("Не выбран тип доставки");
 
             var lines = await _context.CartItems
@@ -43,26 +43,32 @@ namespace abibas_back.Controllers
                 ProductItemId = l.ProductItemId,
                 Title = l.ProductItem.Title,
                 Price = l.ProductItem.Price,
-                Quantity = l.Quantity < l.ProductItem.StockQuantity ? l.Quantity : l.ProductItem.StockQuantity,
+                Quantity = l.Quantity,
                 SelectedSize = l.SelectedSize,
                 SelectedColor = l.SelectedColor,
                 ImageUrl = l.ProductItem.ProductImages
-                            .Where(i => i.SortOrder == 1)
+                            .OrderBy(s => s.SortOrder)
                             .Select(u => u.URL)
                             .FirstOrDefault()
             })
-            .ToListAsync();
+            .ToListAsync(ct);
 
             if (lines is null || lines.Count == 0)
                 return BadRequest("Корзина пуста");
 
-            string last4 = dto.CreditCardNumber[^4..];
+            var badLines = lines.Where(c => c.Quantity <= 0 || c.Quantity > c.ProductItem.StockQuantity).ToList();
+
+            if (badLines.Count > 0)
+                return BadRequest("Недостаточно товаров на складе");
+
+            var digits = new string(dto.CreditCardNumber.Where(char.IsDigit).ToArray());
+            var last4 = digits[^4..];
+            var brand = DetectCardBrand.DetectBrand(digits);
 
             var paymentMethod = new PaymentMethod
             {
-                UserItemId = userId,
                 Last4 = last4,
-                Brand = DetectCardBrand.DetectBrand(dto.CreditCardNumber)
+                Brand = brand
             };
 
             var orderItem = new OrderItem
@@ -84,35 +90,42 @@ namespace abibas_back.Controllers
             if (new DateTime(year, mm, 1).AddMonths(1) <= DateTime.UtcNow)
                 return BadRequest("Срок действия карты истек");
 
-            using var tx = await _context.Database.BeginTransactionAsync();
+            using var tx = await _context.Database.BeginTransactionAsync(ct);
             try
             {
-                await _context.PaymentMethods.AddAsync(paymentMethod);
-                orderItem.PaymentMethodId = paymentMethod.Id;
+                orderItem.PaymentMethod = paymentMethod;
 
-                await _context.OrderItems.AddAsync(orderItem);
-                await _context.SaveChangesAsync();
+                await _context.OrderItems.AddAsync(orderItem, ct);
+                await _context.SaveChangesAsync(ct);
 
-                await _context.ProductItems.Where(p => lines.Select(l => l.ProductItemId).Contains(p.Id))
-                    .ForEachAsync(p =>
-                    {
-                        var qty = lines.Where(q => q.ProductItemId == p.Id).Sum(l => l.Quantity);
-                        if (qty != null)
-                        {
-                            p.StockQuantity -= qty;
-                        }
-                    });
+                var productIds = lines.Select(l => l.ProductItemId).Distinct().ToList();
+                var products = await _context.ProductItems
+                    .Where(i => productIds.Contains(i.Id))
+                    .ToDictionaryAsync(p => p.Id, ct);
+
+                foreach (var g in lines.GroupBy(p => p.ProductItemId))
+                {
+                    if (!products.TryGetValue(g.Key, out var prod))
+                        return BadRequest($"Продукт {g.Key} не найден");
+                    var qty = g.Sum(c => c.Quantity);
+                    if (prod.StockQuantity < qty)
+                        return BadRequest($"Недостаточно товара {g.Key} на складе");
+                    prod.StockQuantity -= qty;
+                }
+
+                await _context.SaveChangesAsync(ct);
+
                 await _context.CartItems
-                    .Where(i => i.ProductItemId == userId)
-                    .ExecuteDeleteAsync();
+                    .Where(i => i.UserItemId == userId)
+                    .ExecuteDeleteAsync(ct);
 
-                await tx.CommitAsync();
+                await tx.CommitAsync(ct);
 
                 return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id });
             }
             catch
             {
-                await tx.RollbackAsync();
+                await tx.RollbackAsync(ct);
                 throw;
             }
         }
@@ -131,13 +144,16 @@ namespace abibas_back.Controllers
             var order = await _context.OrderItems
                 .Include(o => o.Lines)
                 .Include(o => o.PaymentMethod)
-                .FirstOrDefaultAsync(o => o.Id == orderId && o.UserItemId == userId);
+                .FirstOrDefaultAsync(o => o.Id == orderId && o.UserItemId == userId, ct);
 
             if (order is null)
                 return NotFound("Заказ не найден");
 
             if (OrderStatusResolver.Resolve(order.CreatedAt) != Enums.OrderStatus.InProgress)
                 return BadRequest("Невозможно удалить заказ, который уже завершен");
+
+            if (order.PaymentMethod is not null)
+                _context.PaymentMethods.Remove(order.PaymentMethod);
 
             _context.OrderLineItems.RemoveRange(order.Lines);
             _context.OrderItems.Remove(order);
@@ -165,7 +181,6 @@ namespace abibas_back.Controllers
                 {
                     Id = s.Id,
                     UserItemId = s.UserItemId,
-                    Status = OrderStatusResolver.Resolve(s.CreatedAt),
                     CreatedAt = s.CreatedAt,
                     Lines = s.Lines.Select(t => new OrderLineDTO
                     {
@@ -176,15 +191,22 @@ namespace abibas_back.Controllers
                         SelectedSize = t.SelectedSize,
                         SelectedColor = t.SelectedColor,
                         ImageUrl = t.ImageUrl
-                    }).ToList()
+                    }).ToList(),
+                    Payment = new PaymentMethodDTO
+                    {
+                        Brand = s.PaymentMethod.Brand,
+                        Last4 = s.PaymentMethod.Last4
+                    }
                 }).ToListAsync(ct);
 
             if (orders.Count == 0)
                 return NotFound("У пользователя нет заказов");
 
-            var activeOrders = orders
-                .Where(o => OrderStatusResolver.Resolve(o.CreatedAt) == Enums.OrderStatus.InProgress).ToList();
-            
+            foreach (var o in orders)
+                o.Status = OrderStatusResolver.Resolve(o.CreatedAt);
+
+            var activeOrders = orders.Where(o => o.Status == OrderStatus.InProgress).ToList();
+
             if (activeOrders is null || activeOrders.Count == 0)
                 return NotFound("У пользователя нет активных заказов");
 
@@ -210,7 +232,6 @@ namespace abibas_back.Controllers
                 {
                     Id = i.Id,
                     UserItemId = i.UserItemId,
-                    Status = OrderStatusResolver.Resolve(i.CreatedAt),
                     CreatedAt = i.CreatedAt,
                     Lines = i.Lines.Select(t => new OrderLineDTO
                     {
@@ -223,6 +244,9 @@ namespace abibas_back.Controllers
                         ImageUrl = t.ImageUrl
                     }).ToList()
                 }).ToListAsync(ct);
+
+            foreach (var o in allOrders)
+                o.Status = OrderStatusResolver.Resolve(o.CreatedAt);
 
             if (allOrders is null || allOrders.Count == 0)
                 return Ok(new {});

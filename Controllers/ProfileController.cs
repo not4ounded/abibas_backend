@@ -139,7 +139,6 @@ namespace abibas_back.Controllers
                 await _context.RefreshTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
                 await _context.PasswordResetTokenItems.Where(t => t.UserId == userId).ExecuteDeleteAsync();
                 await _context.OrderItems.Where(i => i.UserItemId == userId).ExecuteDeleteAsync();
-                await _context.PaymentMethods.Where(m => m.UserItemId == userId).ExecuteDeleteAsync();
                 await _context.CommentItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
                 await _context.CartItems.Where(c => c.UserItemId == userId).ExecuteDeleteAsync();
 
