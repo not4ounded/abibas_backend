@@ -2,6 +2,9 @@
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для создания технич. деталей
+    /// </summary>
     public class CreateTechnicalDetailDTO
     {
         [Required] public string Name { get; set; }

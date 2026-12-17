@@ -4,6 +4,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для Query-параметров получения каталога
+    /// </summary>
     public class UserQueryParamsDTO
     {
         [SwaggerSchema("Номер страницы (начиная с 1)")]

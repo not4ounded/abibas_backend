@@ -3,7 +3,7 @@
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// Users Login
+    /// Дто для логина пользователя
     /// </summary>
     public class UserLoginDTO
     {

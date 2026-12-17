@@ -2,6 +2,9 @@
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для обновления пароля
+    /// </summary>
     public class ResetPasswordDTO
     {
         [Required] public string ResetToken { get; set; } = string.Empty;

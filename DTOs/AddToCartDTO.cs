@@ -2,6 +2,9 @@
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто добавления товара в корзину
+    /// </summary>
     public class AddToCartDTO
     {
         public long ProductItemId { get; set; }

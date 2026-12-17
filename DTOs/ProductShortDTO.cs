@@ -3,7 +3,7 @@
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// DTO for product card
+    /// Дто для карточек в каталоге
     /// </summary>
     public class ProductShortDTO
     {

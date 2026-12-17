@@ -3,6 +3,9 @@ using abibas_back.Models;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для элемента корзины
+    /// </summary>
     public class CartItemDTO
     {
         public long UserItemId { get; set; }

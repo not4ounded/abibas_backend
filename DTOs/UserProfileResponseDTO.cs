@@ -2,6 +2,9 @@
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для получения профиля пользователя
+    /// </summary>
     public class UserProfileResponseDTO
     {
         [Required] public string FirstName { get; set; }

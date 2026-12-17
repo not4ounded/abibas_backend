@@ -2,6 +2,9 @@
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для регистрации пользователя
+    /// </summary>
     public class UserInitRegisterDTO
     {
         [Required(ErrorMessage = "Обязательное поле")]

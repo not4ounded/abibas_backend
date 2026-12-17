@@ -3,7 +3,7 @@
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// UserRole register
+    /// Дто для подтверждения регистрации
     /// </summary>
     public class UserCompleteRegisterDTO
     {

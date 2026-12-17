@@ -1,9 +1,11 @@
 ﻿using abibas_back.Enums;
-using abibas_back.Models;
 using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для вещей внутри заказа
+    /// </summary>
     public class OrderLineDTO
     {
         public long ProductItemId { get; set; }

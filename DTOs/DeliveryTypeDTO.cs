@@ -1,8 +1,10 @@
-﻿using abibas_back.Enums;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для доставки 
+    /// </summary>
     public class DeliveryTypeDTO
     {
         [Required] public string DeliveryType { get; set; }

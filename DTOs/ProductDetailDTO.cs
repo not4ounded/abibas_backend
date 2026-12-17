@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// DTO for product card 
+    /// Дто для карточки товара
     /// </summary>
     public class ProductDetailDTO
     {

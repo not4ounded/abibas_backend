@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для чекаута перед оформлением заказа (контактные данные, карты, тип доставки)
+    /// </summary>
     public class CheckoutProcessDTO
     {
         [Required, StringLength(50)] public string Region { get; set; } = string.Empty;

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.DTOs
 {
+    /// <summary>
+    /// Дто для создания продукта (нужны админ права в JWT)
+    /// </summary>
     public class CreateProductDTO
     {
         [Required] public string Title { get; set; } = string.Empty;

@@ -3,7 +3,7 @@
 namespace abibas_back.DTOs
 {
     /// <summary>
-    /// DTO for Image
+    /// Дто для картинки товара
     /// </summary>
     public class ProductImageDTO
     {
