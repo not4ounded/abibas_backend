@@ -8,7 +8,9 @@ namespace abibas_back.DTOs
         [Required, StringLength(50)] public string Region { get; set; } = string.Empty;
         [Required, StringLength(100)] public string City { get; set; } = string.Empty;
         [Required, StringLength(100)] public string Street { get; set; } = string.Empty;
+        [RegularExpression(@"^\d{1,5}[A-Za-zА-Яа-я]?([\/\-]\d{1,5}[A-Za-zА-Яа-я]?)?$", ErrorMessage = "Номер дома: 1–5 цифр, опционально буква")]
         [Required, StringLength(10)] public string StreetNumber { get; set; } = string.Empty;
+        [RegularExpression(@"^\d{1,5}[A-Za-zА-Яа-я]?([\/\-]\d{1,5}[A-Za-zА-Яа-я]?)?$", ErrorMessage = "Номер дома: 1–5 цифр, опционально буква")]
         [StringLength(10)] public string? ApartmentNumber { get; set; } = string.Empty;
         [EnumDataType(typeof(DeliveryType), ErrorMessage = "Некорректный тип доставки")]
         public DeliveryType Delivery { get; set; } = DeliveryType.Standard;
