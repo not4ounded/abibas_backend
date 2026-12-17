@@ -37,6 +37,7 @@ namespace abibas_back
                 .ValidateOnStart();
 
             builder.Services.AddScoped<ITokenService, TokenService>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddSingleton<IJWTProvider, JwtProvider>();
             builder.Services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearerOptions>();
 
