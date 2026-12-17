@@ -4,7 +4,7 @@ namespace abibas_back.Services.Interfaces
 {
     public interface ITokenService
     {
-        Task RemoveOldRefreshTokensAsync(UserItem user);
-        Task RemoveAllUserTokensAsync(long userId);
+        Task RemoveOldRefreshTokensAsync(UserItem user, CancellationToken ct = default);
+        Task RemoveAllUserTokensAsync(long userId, CancellationToken ct = default);
     }
 }

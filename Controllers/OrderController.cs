@@ -10,6 +10,9 @@ using System.Security.Claims;
 
 namespace abibas_back.Controllers
 {
+    /// <summary>
+    /// Контроллер заказов
+    /// </summary>
     [ApiController]
     [Route("order")]
     public class OrderController : ControllerBase
@@ -21,6 +24,12 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// Создание заказа
+        /// </summary>
+        /// <param name="dto">ДТО чекаут процесса</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         [HttpPost]
         [Route("create_order")]
         [Authorize]
@@ -133,6 +142,12 @@ namespace abibas_back.Controllers
             }
         }
 
+        /// <summary>
+        /// Удаление заказа
+        /// </summary>
+        /// <param name="orderId">Айди заказа</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         [HttpDelete]
         [Route("remove_order/{orderId:long}")]
         [Authorize]
@@ -185,6 +200,11 @@ namespace abibas_back.Controllers
             return Ok(new { Message = "Заказ успешно удален", OrderId = orderId });
         }
 
+        /// <summary>
+        /// Получение активных заказовы
+        /// </summary>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         [HttpGet]
         [Route("get_active_orders")]
         [Authorize]
@@ -235,6 +255,11 @@ namespace abibas_back.Controllers
             return Ok(activeOrders);
         }
 
+        /// <summary>
+        /// Получение всех заказов
+        /// </summary>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         [HttpGet]
         [Route("get_all_orders")]
         [Authorize]

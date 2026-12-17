@@ -8,18 +8,20 @@ namespace abibas_back.Services.Classes
     {
         private readonly AppDbContext _context;
 
-        public TokenService(AppDbContext context) => _context = context;
+        public TokenService(AppDbContext context, CancellationToken ct) => _context = context;
 
         /// <summary>
-        /// м/д удаления невалидных рефреш токенов
+        /// удаление невалидных рефреш токенов
         /// </summary>
         /// <param name="user">итем пользователя</param>
-        public async Task RemoveOldRefreshTokensAsync(UserItem user)
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
+        public async Task RemoveOldRefreshTokensAsync(UserItem user, CancellationToken ct = default)
         {
             await _context.RefreshTokenItems
                 .Where(t => t.UserId == user.Id 
                        && (t.IsRevoked || t.ExpirationTime < DateTime.UtcNow))
-                .ExecuteDeleteAsync();
+                .ExecuteDeleteAsync(ct);
         }
 
         /// <summary>
@@ -27,11 +29,11 @@ namespace abibas_back.Services.Classes
         /// </summary>
         /// <param name="userId">айди юзера</param>
         /// <returns></returns>
-        public async Task RemoveAllUserTokensAsync(long userId)
+        public async Task RemoveAllUserTokensAsync(long userId, CancellationToken ct = default)
         {
             await _context.RefreshTokenItems
                 .Where(u => u.UserId == userId)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsRevoked, p => true));
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsRevoked, p => true), ct);
         }
     }
 }
