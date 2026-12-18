@@ -1,5 +1,4 @@
 ﻿using abibas_back.DTOs;
-using abibas_back.JWT.Interfaces;
 using abibas_back.Models;
 using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;

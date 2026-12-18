@@ -1,6 +1,5 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Services.Classes;
-using Microsoft.AspNetCore.Mvc;
 
 namespace abibas_back.Services.Interfaces
 {

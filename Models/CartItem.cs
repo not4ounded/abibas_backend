@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace abibas_back.Models
 {
     /// <summary>
-    /// Cart item
+    /// Корзина
     /// </summary>
     public class CartItem
     {
