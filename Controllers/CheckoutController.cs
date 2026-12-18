@@ -1,6 +1,7 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Enums;
 using abibas_back.Models;
+using abibas_back.Services.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,9 +25,9 @@ namespace abibas_back.Controllers
         [Authorize]
         public async Task<ActionResult<CheckoutSummaryDTO>> GetCheckoutAsync()
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var cartItems = await _context.CartItems

@@ -4,6 +4,7 @@ using abibas_back.Models;
 using abibas_back.Services.Classes;
 using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
@@ -95,8 +96,26 @@ namespace abibas_back
 
             var app = builder.Build();
 
+
             app.UseCors("FrontendPolicy");
 
+            // Middleware для обработки непредвиденных ошибок
+            app.UseExceptionHandler(errApp =>
+            {
+                errApp.Run(async context =>
+                {
+                    var feature = context.Features.Get<IExceptionHandlerFeature>();
+                    var ex = feature?.Error;
+
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    context.Response.ContentType = "application/json";
+
+                    await context.Response.WriteAsJsonAsync(new
+                    {
+                        error = "Внутренняя ошибка сервера"
+                    });
+                });
+            });
             app.UseAuthentication();
             app.UseAuthorization();
 

@@ -28,7 +28,7 @@ namespace abibas_back.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("get_product/{productId:long}")]
-        [SwaggerOperation(Description = "Получение информации о продукте (JWT)")]
+        [SwaggerOperation(Description = "Получение информации о продукте")]
         public async Task<ActionResult<ProductDetailDTO>> GetProductByIdAsync([FromRoute] long productId)
         {
             var prod = await _context.ProductItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == productId);

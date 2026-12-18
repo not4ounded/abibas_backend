@@ -2,6 +2,7 @@
 using abibas_back.Enums;
 using abibas_back.Models;
 using abibas_back.Services.Classes;
+using abibas_back.Services.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -36,9 +37,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Создание заказа")]
         public async Task<IActionResult> CreateOrderAsync([FromBody] CheckoutProcessDTO dto, CancellationToken ct = default)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             if (!Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
@@ -154,9 +155,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Удаление заказа")]
         public async Task<IActionResult> RemoveOrderAsync([FromRoute] long orderId, CancellationToken ct = default)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var order = await _context.OrderItems
@@ -211,9 +212,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Получение активных заказов")]
         public async Task<ActionResult<List<OrderItemDTO>>> GetActiveOrdersAsync(CancellationToken ct = default)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var orders = await _context.OrderItems.Where(o => o.UserItemId == userId)
@@ -266,9 +267,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Получение всех заказов")]
         public async Task<ActionResult<List<OrderItemDTO>>> GetAllOrdersAsync(CancellationToken ct)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var allOrders = await _context.OrderItems

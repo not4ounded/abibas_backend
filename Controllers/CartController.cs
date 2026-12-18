@@ -1,5 +1,6 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
+using abibas_back.Services.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -25,13 +26,13 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Добавление товара в корзину (JWT)")]
         public async Task<IActionResult> AddToCartAsync([FromBody] AddToCartDTO dto)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
+
+            if (userId <= 0)
+                return Unauthorized("Сессия недействительна");
 
             if (dto.Quantity <= 0)
                 return BadRequest("Количество не может быть меньше 1");
-
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
-                return Unauthorized("Сессия недействительна");
 
             var user = await _context.UserItems.FirstOrDefaultAsync(x => x.Id == userId);
 
@@ -82,9 +83,9 @@ namespace abibas_back.Controllers
         [Authorize]
         public async Task<IActionResult> RemoveFromCartAsync([FromRoute] long cartItemId)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var cartItem = await _context.CartItems
@@ -112,9 +113,9 @@ namespace abibas_back.Controllers
         [Authorize]
         public async Task<IActionResult> UpdateCartAsync([FromBody] UpdateCartItemDTO dto)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var userCart = await _context.CartItems
@@ -161,9 +162,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Получение содержимого корзины (JWT)")]
         public async Task<ActionResult<CartResponseDTO>> GetCartAsync()
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             if (!await _context.CartItems.AnyAsync(u => u.UserItemId == userId))

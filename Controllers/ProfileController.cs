@@ -1,5 +1,6 @@
 ﻿using abibas_back.DTOs;
 using abibas_back.Models;
+using abibas_back.Services.Extensions;
 using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,10 +35,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Получение информации о профиле пользователя (JWT)")]
         public async Task<ActionResult<UserProfileResponseDTO>> GetUserProfile()
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            // Проверка, что строка не пуста или не парсится в лонг
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var user = await _context.UserItems.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
@@ -67,9 +67,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Обновление информации о профиле пользователя (JWT)")]
         public async Task<IActionResult> UpdateUser([FromBody] UserProfileUpdateDTO dto)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out var userId))
+            var userId = User.GetUserId();
+
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
@@ -120,9 +120,9 @@ namespace abibas_back.Controllers
         [SwaggerOperation(Description = "Удаление аккаунта пользователя (JWT)")]
         public async Task<IActionResult> RemoveUser([FromBody] UserProfileDeleteDTO dto)
         {
-            var userTokenId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+            var userId = User.GetUserId();
 
-            if (string.IsNullOrEmpty(userTokenId) || !long.TryParse(userTokenId, out long userId))
+            if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
             var user = await _context.UserItems.FirstOrDefaultAsync(u => u.Id == userId);
