@@ -47,34 +47,6 @@ namespace abibas_back.Migrations
                     b.ToTable("CartItems");
                 });
 
-            modelBuilder.Entity("abibas_back.Models.CommentItem", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("AuthorName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<long>("ProductItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Rating")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<long>("UserItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CommentItems");
-                });
-
             modelBuilder.Entity("abibas_back.Models.OrderItem", b =>
                 {
                     b.Property<long>("Id")
