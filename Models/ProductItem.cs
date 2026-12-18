@@ -1,9 +1,11 @@
 ﻿using abibas_back.Enums;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// продукт
+    /// </summary>
     public class ProductItem
     {
         public long Id { get; set;  }

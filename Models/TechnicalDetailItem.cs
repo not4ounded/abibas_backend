@@ -1,7 +1,7 @@
 ﻿namespace abibas_back.Models
 {
     /// <summary>
-    /// Product details model
+    /// Технические детали
     /// </summary>
     public class TechnicalDetailItem
     {

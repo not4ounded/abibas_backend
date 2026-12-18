@@ -1,7 +1,7 @@
 ﻿namespace abibas_back.Models
 {
     /// <summary>
-    /// 
+    /// Токен сброса пароля
     /// </summary>
     public class PasswordResetTokenItem
     {

@@ -2,6 +2,9 @@
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// Снимок оплаты в заказе
+    /// </summary>
     public class PaymentMethod
     {
         [Key]

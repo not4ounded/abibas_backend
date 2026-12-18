@@ -1,5 +1,8 @@
 ﻿namespace abibas_back.Models
 {
+    /// <summary>
+    /// Изображение продукта
+    /// </summary>
     public class ProductImage
     {
         public long Id { get; set; }

@@ -2,6 +2,9 @@
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// шестизначный код
+    /// </summary>
     public class VerificationCodeItem
     {
         public long Id { get; set; }

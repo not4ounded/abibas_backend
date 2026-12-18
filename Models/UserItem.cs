@@ -4,6 +4,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// Пользователь
+    /// </summary>
     [Index(nameof(Email), IsUnique = true, Name = "IX_UserItem_Email")]
     public class UserItem
     {

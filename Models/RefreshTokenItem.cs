@@ -2,6 +2,9 @@
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// рефреш токен
+    /// </summary>
     public class RefreshTokenItem
     {
         [Key]

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// пендинг таблица пользователей
+    /// </summary>
     public class PendingRegistrationItem
     {
         public long Id { get; set; }
