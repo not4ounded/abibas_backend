@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace abibas_back.Services.Interfaces
 {
+    /// <summary>
+    /// контракт сервиса авторизации
+    /// </summary>
     public interface IAuthService
     {
         Task<Result<string>> UserInitRegisterAsync(UserInitRegisterDTO dto, CancellationToken ct = default);

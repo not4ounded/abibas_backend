@@ -15,7 +15,7 @@ namespace abibas_back.Controllers
     /// Контроллер авторизации
     /// </summary>
     [ApiController]
-    [Route("auth")] // /auth/values
+    [Route("auth")] 
     public class AuthController : ControllerBase
     {
         private readonly AppDbContext _context;

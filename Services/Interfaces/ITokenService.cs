@@ -2,6 +2,9 @@
 
 namespace abibas_back.Services.Interfaces
 {
+    /// <summary>
+    /// Контракт сервиса токенов
+    /// </summary>
     public interface ITokenService
     {
         Task RemoveOldRefreshTokensAsync(UserItem user, CancellationToken ct = default);

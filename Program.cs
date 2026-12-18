@@ -20,11 +20,10 @@ namespace abibas_back
             var connectionString = builder.Configuration.GetConnectionString("AppDbContext") ?? throw new InvalidOperationException("Connection string 'AppDbContext' not found.");
             var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 
-            // Add services to the container.
 
             builder.Services.AddControllers().AddJsonOptions(options =>
             {
-                // converts enum to str
+                // конвертация enum в строку
                 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
             });
             builder.Services.AddAuthorization();
@@ -59,6 +58,7 @@ namespace abibas_back
             builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
             builder.Services.AddSwaggerGen(options =>
             {
+                // настройка панели JWT для свагера
                 options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Name = "Authorization",
@@ -80,7 +80,7 @@ namespace abibas_back
                 options.EnableAnnotations();
             });
 
-            // лимит на запросы по айпи
+            // рейт-лимит на запросы по айпи
             builder.Services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -158,14 +158,12 @@ namespace abibas_back
                 }
             }
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI(options =>
                 {
                     options.SwaggerEndpoint("/swagger/v1/swagger.json", "abibas_back_v1");
-                    //options.RoutePrefix = string.Empty; swagger на корне сайта 
                 });
             }
 
