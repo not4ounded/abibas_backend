@@ -33,7 +33,7 @@ namespace abibas_back
             builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(IJWTOptions.SectionName)); // конфигурируем authoptions из secrets.json
 
             builder.Services.AddOptions<AuthOptions>()
-                .Bind(builder.Configuration.GetSection(AuthOptions.SectionName))
+                .Bind(builder.Configuration.GetSection(IJWTOptions.SectionName))
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 

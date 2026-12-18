@@ -21,6 +21,12 @@ namespace abibas_back.JWT
             _jwtOptions = jwtOptions.Value;
         }
 
+        /// <summary>
+        /// Генерация access-токена
+        /// </summary>
+        /// <param name="user">юзер</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
         public string GenerateAccessToken(UserItem user) 
         {
             if (user is null) throw new ArgumentNullException(nameof(user));
@@ -48,6 +54,13 @@ namespace abibas_back.JWT
             return tokenString;
         }
 
+        /// <summary>
+        /// Генерация refresh-токена
+        /// </summary>
+        /// <param name="user">юзер</param>
+        /// <param name="rememberMe">Запомнить меня</param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
         public ValueTuple<string, RefreshTokenItem> GenerateRefreshToken(UserItem user, bool rememberMe)
         {
             if (user is null) throw new ArgumentNullException(nameof(user));

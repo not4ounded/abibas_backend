@@ -10,10 +10,10 @@ namespace abibas_back.JWT
     /// </summary>
     public class AuthOptions : IJWTOptions
     {
-        public const string SectionName = "Jwt";
         [Required] public string? ISSUER { get; set; }  // издатель токена
         [Required] public string? AUDIENCE { get; set; }  // потребитель токена
         [Required] [MinLength(32)] public string? SecretKey { get; set; } // ключ
-        public SymmetricSecurityKey GetSymmetricSecurityKey() => new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey));
+        // Получение симметричного ключа, подписанного секретным
+        public SymmetricSecurityKey GetSymmetricSecurityKey() => new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SecretKey ?? throw new InvalidOperationException("SecretKey не настроен")));
     }
 }

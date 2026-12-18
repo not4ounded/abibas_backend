@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 namespace abibas_back.JWT
 {
     /// <summary>
-    /// класс для параметров конфигурации токена
+    /// Настройка схемы Bearer
     /// </summary>
     public class ConfigureJwtBearerOptions : IConfigureNamedOptions<JwtBearerOptions>
     {
@@ -17,6 +17,11 @@ namespace abibas_back.JWT
             _jwtOptions = jwtOptions.Value;
         }
 
+        /// <summary>
+        /// Установка параметров для проверки
+        /// </summary>
+        /// <param name="name">Имя</param>
+        /// <param name="options">Параметры</param>
         public void Configure(string? name, JwtBearerOptions options)
         {
             if (name != JwtBearerDefaults.AuthenticationScheme) return;
@@ -33,6 +38,6 @@ namespace abibas_back.JWT
             };
         }
 
-        public void Configure(JwtBearerOptions options) => Configure(Options.DefaultName, options);
+        public void Configure(JwtBearerOptions options) => Configure(JwtBearerDefaults.AuthenticationScheme, options);
     }
 }

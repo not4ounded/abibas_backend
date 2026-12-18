@@ -2,6 +2,9 @@
 
 namespace abibas_back.JWT.Interfaces
 {
+    /// <summary>
+    /// Контракт JWT параметров
+    /// </summary>
     public interface IJWTOptions
     {
         public const string SectionName = "Jwt";

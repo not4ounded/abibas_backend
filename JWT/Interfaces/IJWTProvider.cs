@@ -3,6 +3,9 @@ using abibas_back.Models;
 
 namespace abibas_back.JWT.Interfaces
 {
+    /// <summary>
+    /// Контракт JWT провайдера
+    /// </summary>
     public interface IJWTProvider
     {
         string GenerateAccessToken(UserItem user);
