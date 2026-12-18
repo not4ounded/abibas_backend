@@ -2,11 +2,12 @@
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// Класс связи между БД и классами C# (моделями)
+    /// </summary>
     public class AppDbContext : DbContext
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-        {
-        }
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<UserItem> UserItems { get; set; }
         public DbSet<RefreshTokenItem> RefreshTokenItems { get; set; }
