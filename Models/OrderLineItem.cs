@@ -2,6 +2,9 @@
 
 namespace abibas_back.Models
 {
+    /// <summary>
+    /// Снимок заказа
+    /// </summary>
     public class OrderLineItem
     {
         public long Id { get; set; }

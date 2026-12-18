@@ -1,5 +1,8 @@
 ﻿namespace abibas_back.Models
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public class PasswordResetTokenItem
     {
         public long Id { get; set; }
