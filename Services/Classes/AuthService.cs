@@ -5,9 +5,6 @@ namespace abibas_back.Services.Classes
 {
     public class AuthService : IAuthService
     {
-        public static string GetUserId(ClaimsPrincipal user)
-        {
-            
-        }
+        
     }
 }

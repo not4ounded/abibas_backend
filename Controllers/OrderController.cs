@@ -3,11 +3,11 @@ using abibas_back.Enums;
 using abibas_back.Models;
 using abibas_back.Services.Classes;
 using abibas_back.Services.Extensions;
+using abibas_back.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Swashbuckle.AspNetCore.Annotations;
-using System.Security.Claims;
 
 namespace abibas_back.Controllers
 {
@@ -19,10 +19,12 @@ namespace abibas_back.Controllers
     public class OrderController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IOrderService _orderService;
         
-        public OrderController(AppDbContext context)
+        public OrderController(AppDbContext context, OrderService orderService)
         {
             _context = context;
+            _orderService = orderService;
         }
 
         /// <summary>
@@ -42,105 +44,12 @@ namespace abibas_back.Controllers
             if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
-            if (!Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
-                return BadRequest("Не выбран тип доставки");
+            var result = await _orderService.CreateOrderAsync(userId, dto, ct);
 
-            var lines = await _context.CartItems
-            .Where(c => c.UserItemId == userId)
-            .Select(l => new OrderLineItem
-            {
-                ProductItemId = l.ProductItemId,
-                Title = l.ProductItem.Title,
-                Price = l.ProductItem.Price,
-                Quantity = l.Quantity,
-                SelectedSize = l.SelectedSize,
-                SelectedColor = l.SelectedColor,
-                ImageUrl = l.ProductItem.ProductImages
-                            .OrderBy(s => s.SortOrder)
-                            .Select(u => u.URL)
-                            .FirstOrDefault(),
-            })
-            .ToListAsync(ct);
+            if (!result.IsSuccess)
+                return StatusCode(result.StatusCode ?? 400, new { result.Error });
 
-            if (lines.Count == 0)
-                return BadRequest("Корзина пуста");
-
-            var digits = new string(dto.CreditCardNumber.Where(char.IsDigit).ToArray());
-            var last4 = digits[^4..];
-            var brand = DetectCardBrand.DetectBrand(digits);
-
-            var paymentMethod = new PaymentMethod
-            {
-                Last4 = last4,
-                Brand = brand
-            };
-
-            var orderItem = new OrderItem
-            {
-                UserItemId = userId,
-                Region = dto.Region,
-                City = dto.City,
-                Street = dto.Street,
-                StreetNumber = dto.StreetNumber,
-                ApartmentNumber = dto.ApartmentNumber,
-                Delivery = dto.Delivery,
-                Lines = lines
-            };
-
-            var parts = dto.CardExpired.Split('/');
-            int.TryParse(parts[0], out var mm);
-            int.TryParse(parts[1], out var yy);
-            var year = yy < 100 ? 2000 + yy : yy;
-            if (new DateTime(year, mm, 1).AddMonths(1) <= DateTime.UtcNow)
-                return BadRequest("Срок действия карты истек");
-
-            if (lines.Any(l => l.Quantity <= 0))
-                return BadRequest("Некорректное количество");
-
-            var productIds = lines.Select(l => l.ProductItemId).Distinct().ToList();
-            var products = await _context.ProductItems
-                .Where(i => productIds.Contains(i.Id))
-                .ToDictionaryAsync(p => p.Id, ct);
-
-            foreach (var g in lines.GroupBy(p => p.ProductItemId))
-            {
-                if (!products.TryGetValue(g.Key, out var prod))
-                    return BadRequest($"Продукт {g.Key} не найден");
-                var qty = g.Sum(c => c.Quantity);
-                if (qty <= 0)
-                    return BadRequest("Некорректное количество");
-                if (prod.StockQuantity < qty)
-                    return BadRequest($"Недостаточно товара {g.Key} на складе");
-            }
-
-            using var tx = await _context.Database.BeginTransactionAsync(ct);
-            try
-            {
-                foreach (var g in lines.GroupBy(p => p.ProductItemId))
-                {
-                    products.TryGetValue(g.Key, out var prod);
-                    var qty = g.Sum(c => c.Quantity);
-                    prod.StockQuantity -= qty;
-                }
-
-                orderItem.PaymentMethod = paymentMethod;
-
-                await _context.OrderItems.AddAsync(orderItem, ct);
-                await _context.SaveChangesAsync(ct);
-
-                await _context.CartItems
-                    .Where(i => i.UserItemId == userId)
-                    .ExecuteDeleteAsync(ct);
-
-                await tx.CommitAsync(ct);
-
-                return Ok(new { Message = "Заказ успешно создан", OrderId = orderItem.Id });
-            }
-            catch
-            {
-                await tx.RollbackAsync();
-                throw;
-            }
+            return Ok(new { Message = "Заказ успешно создан", OrderId = result.Value });
         }
 
         /// <summary>
@@ -160,43 +69,10 @@ namespace abibas_back.Controllers
             if (userId <= 0)
                 return Unauthorized("Сессия недействительна");
 
-            var order = await _context.OrderItems
-                .Include(o => o.Lines)
-                .Include(o => o.PaymentMethod)
-                .FirstOrDefaultAsync(o => o.Id == orderId && o.UserItemId == userId, ct);
+            var result = await _orderService.RemoveOrderAsync(userId, orderId, ct);
 
-            if (order is null)
-                return NotFound("Заказ не найден");
-
-            if (OrderStatusResolver.Resolve(order.CreatedAt) != Enums.OrderStatus.InProgress)
-                return BadRequest("Невозможно удалить заказ, который уже завершен");
-
-            var ids = order.Lines.Select(l => l.ProductItemId).Distinct().ToList();
-            var products = await _context.ProductItems
-                .Where(p => ids.Contains(p.Id))
-                .ToDictionaryAsync(p => p.Id, ct);
-
-            using var tx = await _context.Database.BeginTransactionAsync(ct);
-            try
-            {
-                if (order.PaymentMethod is not null)
-                    _context.PaymentMethods.Remove(order.PaymentMethod);
-                _context.OrderLineItems.RemoveRange(order.Lines);
-                _context.OrderItems.Remove(order);
-                foreach (var g in order.Lines.GroupBy(l => l.ProductItemId))
-                {
-                    if (products.TryGetValue(g.Key, out var prod))
-                        prod.StockQuantity += g.Sum(l => l.Quantity);
-                }
-
-                await _context.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
-            }
-            catch
-            {
-                await tx.RollbackAsync();
-                throw;
-            }
+            if (!result.IsSuccess)
+                StatusCode(result.StatusCode ?? 400, new { result.Error });
 
             return Ok(new { Message = "Заказ успешно удален", OrderId = orderId });
         }

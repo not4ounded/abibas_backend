@@ -1,7 +1,7 @@
 ﻿namespace abibas_back.Services.Classes
 {
     /// <summary>
-    /// Обертка для возврата бизнес-ошибок из сервиса, где нет ControllerBase
+    /// Обертка для возврата бизнес-ошибок из сервиса. Паттерн "Result"
     /// </summary>
     /// <typeparam name="T"></typeparam>
     public class Result<T>

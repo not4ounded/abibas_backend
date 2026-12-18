@@ -1,9 +1,11 @@
-﻿using System.Security.Claims;
+﻿using abibas_back.DTOs;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace abibas_back.Services.Interfaces
 {
     public interface IAuthService
     {
-        static string GetUserId(ClaimsPrincipal user);
+        //Task<IActionResult> UserInitRegisterAsync([FromBody] UserInitRegisterDTO dto, CancellationToken ct = default)
     }
 }

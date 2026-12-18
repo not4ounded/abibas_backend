@@ -8,7 +8,7 @@ namespace abibas_back.Services.Classes
     {
         private readonly AppDbContext _context;
 
-        public TokenService(AppDbContext context, CancellationToken ct) => _context = context;
+        public TokenService(AppDbContext context) => _context = context;
 
         /// <summary>
         /// удаление невалидных рефреш токенов
