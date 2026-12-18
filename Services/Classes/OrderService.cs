@@ -15,6 +15,12 @@ namespace abibas_back.Services.Classes
 
         public OrderService(AppDbContext context) => _context = context;
 
+        /// <summary>
+        /// Создание заказа
+        /// </summary>
+        /// <param name="dto">ДТО чекаут процесса</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<long>> CreateOrderAsync(long userId, CheckoutProcessDTO dto, CancellationToken ct = default)
         {
             if (!Enum.IsDefined(typeof(DeliveryType), dto.Delivery) || dto.Delivery == default)
@@ -118,6 +124,13 @@ namespace abibas_back.Services.Classes
             }
         }
 
+        /// <summary>
+        /// Удаление заказа
+        /// </summary>
+        /// <param name="userId">айди юзера</param>
+        /// <param name="orderId">Айди заказа</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<long>> RemoveOrderAsync(long userId, long orderId, CancellationToken ct = default)
         {
             var order = await _context.OrderItems

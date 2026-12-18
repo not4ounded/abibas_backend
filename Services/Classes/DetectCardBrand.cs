@@ -5,6 +5,11 @@
     /// </summary>
     public static class DetectCardBrand
     {
+        /// <summary>
+        /// определить бренд карты
+        /// </summary>
+        /// <param name="digits"></param>
+        /// <returns></returns>
         public static string DetectBrand(string digits)
         {
             if (digits.Length < 4) return "Unknown";
