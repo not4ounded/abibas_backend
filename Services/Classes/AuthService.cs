@@ -25,6 +25,12 @@ namespace abibas_back.Services.Classes
             _tokenService = tokenService;
         }
 
+        /// <summary>
+        /// Регистрация (1 шаг)
+        /// </summary>
+        /// <param name="dto">DTO с полями пользователя</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<string>> UserInitRegisterAsync(UserInitRegisterDTO dto, CancellationToken ct = default)
         {
             var item = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Email || i.PhoneNum == dto.PhoneNum, ct);
@@ -56,6 +62,12 @@ namespace abibas_back.Services.Classes
             return Result<string>.Ok("успех");
         }
 
+        /// <summary>
+        /// Регистрация (2 шаг)
+        /// </summary>
+        /// <param name="dto">DTO с данными пользователя</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<TokenServiceResponseDTO>> UserCompleteRegisterAsync(UserCompleteRegisterDTO dto, CancellationToken ct = default)
         {
             var otp = await _context.VerificationCodeItems.Where(x => x.Email == dto.Email && !x.IsInvalidated && x.ExpiresAt > DateTime.UtcNow)
@@ -115,6 +127,12 @@ namespace abibas_back.Services.Classes
             }
         }
 
+        /// <summary>
+        /// логин
+        /// </summary>
+        /// <param name="dto">логин DTO</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<TokenServiceResponseDTO>> UserLoginAsync(UserLoginDTO dto, CancellationToken ct = default)
         {
             var userItem = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Login || i.PhoneNum == dto.Login, ct);
@@ -140,6 +158,12 @@ namespace abibas_back.Services.Classes
             });
         }
 
+        /// <summary>
+        /// Сброс пароля
+        /// </summary>
+        /// <param name="dto">DTO с почтой</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<string>> SendResetPasswordURLAsync(HttpRequest request, UserResetDTO dto, CancellationToken ct = default)
         {
             var user = await _context.UserItems.FirstOrDefaultAsync(i => i.Email == dto.Email, ct);
@@ -175,6 +199,12 @@ namespace abibas_back.Services.Classes
                     "Проверьте входящие и папку \"Спам\". (консоль)");
         }
 
+        /// <summary>
+        /// эндпоинт смены пароля
+        /// </summary>
+        /// <param name="dto">DTO со сменой пароля (с валидацией)</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<TokenServiceResponseDTO>> ResetPasswordAsync(ResetPasswordDTO dto, CancellationToken ct = default)
         {
             byte[] hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(dto.ResetToken));
@@ -209,6 +239,11 @@ namespace abibas_back.Services.Classes
             });
         }
 
+        /// <summary>
+        /// ротация рефреш токена
+        /// </summary>
+        /// <param name="dto">DTO рефреш токена</param>
+        /// <returns></returns>
         public async Task<Result<ServiceUpdateRefreshTokenDTO>> UpdateRefreshToken(RefreshTokenDTO dto, CancellationToken ct = default)
         {
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dto.Token)));
@@ -238,6 +273,12 @@ namespace abibas_back.Services.Classes
             });
         }
 
+        /// <summary>
+        /// Повторная отправка 6-ти знач. кода 
+        /// </summary>
+        /// <param name="dto">DTO с почтой</param>
+        /// <param name="ct">Cancellation token</param>
+        /// <returns></returns>
         public async Task<Result<string>> CodeResendAsync(UserResetDTO dto, CancellationToken ct = default)
         {
             bool EmailFound = await _context.UserItems.AnyAsync(e => e.Email == dto.Email, ct);
