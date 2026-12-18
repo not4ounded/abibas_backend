@@ -30,9 +30,6 @@ namespace abibas_back.Controllers
                 .AsNoTracking()
                 .AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(dto.Search))
-                query = query.Where(p => p.Title.ToLower().Contains(dto.Search.ToLower()));
-
             if (dto.CurrentCategory != default)
                 query = query.Where(p => p.CurrentCategory == dto.CurrentCategory);
 
@@ -44,9 +41,6 @@ namespace abibas_back.Controllers
 
             if (dto.MinPrice >= 0 && dto.MaxPrice >= dto.MinPrice)
                 query = query.Where(p => p.Price <= dto.MaxPrice && p.Price >= dto.MinPrice);
-
-            var countItems = await query.CountAsync();
-            var skipCount = (dto.Page - 1) * dto.Size;
 
             var queryDto = query.Select(x => new ProductShortDTO
             {
@@ -60,14 +54,24 @@ namespace abibas_back.Controllers
                             .Select(z => z.URL).FirstOrDefault(),
                 ColorItem = x.ProductColor,
                 Tags = x.ProductTags
-            });
+            }).ToList();
 
-            queryDto = queryDto
+            if (!string.IsNullOrWhiteSpace(dto.Search))
+            {
+                var searchLower = dto.Search.Trim().ToLower();
+                queryDto = queryDto
+                    .Where(x => x.Title.Trim().ToLower().Contains(searchLower))
+                    .ToList();
+            }
+
+            var countItems = await query.CountAsync();
+            var skipCount = (dto.Page - 1) * dto.Size;
+
+            var catalogDto = queryDto
                 .OrderBy(x => x.Title)
                 .Skip(skipCount)
-                .Take(dto.Size);
-
-            var catalogDto = await queryDto.ToListAsync();
+                .Take(dto.Size)
+                .ToList();
 
             return Ok(new
             {
