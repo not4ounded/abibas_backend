@@ -8,6 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace abibas_back.Controllers
 {
+    /// <summary>
+    /// Чекаут перед покупкой
+    /// </summary>
     [ApiController]
     [Route("checkout")]
     public class CheckoutController : ControllerBase
@@ -19,6 +22,10 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// получение чекаута: корзина, суммарная цена (без учета доставки), и доставка с ценой
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Route("summary")]
         [Authorize]

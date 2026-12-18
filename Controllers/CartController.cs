@@ -9,6 +9,9 @@ using System.Security.Claims;
 
 namespace abibas_back.Controllers
 {
+    /// <summary>
+    /// Контроллер корзины
+    /// </summary>
     [ApiController]
     [Route("cart")]
     public class CartController : ControllerBase
@@ -20,6 +23,11 @@ namespace abibas_back.Controllers
             _context = context;
         }
 
+        /// <summary>
+        /// добавление в корзину
+        /// </summary>
+        /// <param name="dto">ДТО добавления в корзину</param>
+        /// <returns></returns>
         [HttpPost]
         [Route("add_item")]
         [Authorize]
@@ -77,6 +85,11 @@ namespace abibas_back.Controllers
             return Ok(new { Message = "Продукт успешно добавлен в корзину"});
         }
 
+        /// <summary>
+        /// Удаление из корзины
+        /// </summary>
+        /// <param name="cartItemId">айди корзины</param>
+        /// <returns></returns>
         [HttpDelete]
         [Route("remove_item/{cartItemId:long}")]
         [SwaggerOperation(Description = "Удаление товара из корзины (JWT)")]
@@ -107,6 +120,11 @@ namespace abibas_back.Controllers
             return Ok(new { Message = "Продукт успешно удален из корзины" });
         }
 
+        /// <summary>
+        /// Обновление корзины
+        /// </summary>
+        /// <param name="dto">Дто с изменениями</param>
+        /// <returns></returns>
         [HttpPatch]
         [Route("update_cart")]
         [SwaggerOperation(Description = "Обновление количества определенных товаров в корзине (JWT)")]
@@ -156,6 +174,10 @@ namespace abibas_back.Controllers
             return Ok(new { Message = "Изменения в корзине успешно сохранены" });
         }
 
+        /// <summary>
+        /// Получение содержимого корзины (JWT)
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Route("get_cart")]
         [Authorize]

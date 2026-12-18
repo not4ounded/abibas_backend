@@ -7,6 +7,9 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace abibas_back.Controllers
 {
+    /// <summary>
+    /// Контроллер каталога
+    /// </summary>
     [ApiController]
     [Route("catalog")]
     public class CatalogController : ControllerBase
