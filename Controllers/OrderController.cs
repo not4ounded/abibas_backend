@@ -21,7 +21,7 @@ namespace abibas_back.Controllers
         private readonly AppDbContext _context;
         private readonly IOrderService _orderService;
         
-        public OrderController(AppDbContext context, OrderService orderService)
+        public OrderController(AppDbContext context, IOrderService orderService)
         {
             _context = context;
             _orderService = orderService;

@@ -17,9 +17,9 @@ namespace abibas_back.Services.Classes
 
         public AuthService(AppDbContext context, IJWTProvider jwtProvider, ITokenService tokenService)
         {
-            //_context = context;
-            //_jwtProvider = jwtProvider;
-            //_tokenService = tokenService;
+            _context = context;
+            _jwtProvider = jwtProvider;
+            _tokenService = tokenService;
         }
 
         public async Task<Result<string>> UserInitRegisterAsync(UserInitRegisterDTO dto, CancellationToken ct = default)
