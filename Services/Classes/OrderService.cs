@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace abibas_back.Services.Classes
 {
+    /// <summary>
+    /// Сервис бизнес логики заказа
+    /// </summary>
     public class OrderService : IOrderService
     {
         private readonly AppDbContext _context;

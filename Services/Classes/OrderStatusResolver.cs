@@ -2,6 +2,9 @@
 
 namespace abibas_back.Services.Classes
 {
+    /// <summary>
+    /// Резолвер статуса заказа (длительность 5 минут)
+    /// </summary>
     public static class OrderStatusResolver
     {
         public static OrderStatus Resolve(DateTime createdAtUTC)

@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace abibas_back.Services.Classes
 {
+    /// <summary>
+    /// Сервис рефреш токенов
+    /// </summary>
     public class TokenService : ITokenService
     {
         private readonly AppDbContext _context;

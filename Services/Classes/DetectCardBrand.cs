@@ -1,5 +1,8 @@
 ﻿namespace abibas_back.Services.Classes
 {
+    /// <summary>
+    /// Определение бренда карты
+    /// </summary>
     public static class DetectCardBrand
     {
         public static string DetectBrand(string digits)

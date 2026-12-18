@@ -9,6 +9,9 @@ using System.Text;
 
 namespace abibas_back.Services.Classes
 {
+    /// <summary>
+    /// Сервис бизнес логики авторизации
+    /// </summary>
     public class AuthService : IAuthService
     {
         private readonly AppDbContext _context;
