@@ -120,44 +120,6 @@ namespace abibas_back
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // Создание роли админа с данными в secrets.json
-            using (var scope = app.Services.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var cfg = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-                var email = cfg["Admin:Email"]?.Trim().ToLower();
-                var pass = cfg["Admin:Password"]?.Trim();
-                var firstName = cfg["Admin:FirstName"]?.Trim();
-                var lastName = cfg["Admin:LastName"]?.Trim();
-                var phoneNum = cfg["Admin:PhoneNum"]?.Trim();
-
-                if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(pass) && !string.IsNullOrEmpty(firstName)
-                    && !string.IsNullOrEmpty(lastName) && !string.IsNullOrEmpty(phoneNum))
-                {
-                    var admin = await db.UserItems.FirstOrDefaultAsync(i => i.Email == email);
-                    if (admin == null)
-                    {
-                        db.UserItems.Add(new UserItem
-                        {
-                            FirstName = firstName,
-                            LastName = lastName,
-                            PhoneNum = phoneNum,
-                            Email = email,
-                            PasswordHash = BCrypt.Net.BCrypt.HashPassword(pass),
-                            AgreeToTerms = true,
-                            Role = Enums.RoleStatus.AdminRole
-                        });
-
-                        await db.SaveChangesAsync();
-                    }
-                    else if (admin.Role != Enums.RoleStatus.AdminRole)
-                    {
-                        admin.Role = Enums.RoleStatus.AdminRole;
-                        await db.SaveChangesAsync();
-                    }
-                }
-            }
-
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -167,8 +129,10 @@ namespace abibas_back
                 });
             }
 
+            // редирект на https
             app.UseHttpsRedirection();
 
+            // рейт лимитер
             app.UseRateLimiter();
             app.MapControllers();
 
