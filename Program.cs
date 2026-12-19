@@ -69,6 +69,7 @@ namespace abibas_back
                     Description = "Вставлять сюда access-токен (без 'Bearer') для авторизации"
                 });
 
+                // добавление требования токена
                 options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
                 {
                     {
@@ -97,7 +98,7 @@ namespace abibas_back
 
             var app = builder.Build();
 
-
+            // использование CORS
             app.UseCors("FrontendPolicy");
 
             // Middleware для обработки непредвиденных ошибок
@@ -136,6 +137,7 @@ namespace abibas_back
             app.UseRateLimiter();
             app.MapControllers();
 
+            // запуск
             await app.RunAsync();
         }
     }

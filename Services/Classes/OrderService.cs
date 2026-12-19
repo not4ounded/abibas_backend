@@ -68,6 +68,7 @@ namespace abibas_back.Services.Classes
                 Lines = lines
             };
 
+            // парсинг даты
             var parts = dto.CardExpired.Split('/');
             int.TryParse(parts[0], out var mm);
             int.TryParse(parts[1], out var yy);

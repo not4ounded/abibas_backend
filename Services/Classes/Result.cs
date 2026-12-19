@@ -16,6 +16,7 @@
             IsSuccess = ok; Value = val; Error = err; StatusCode = statusCode;
         }
 
+        // фабрика
         public static Result<T> Ok(T value) => new(true, value, null, 200);
         public static Result<T> Fail(string err, int statusCode = 400) => new(false, default, err, statusCode);
     }
