@@ -9,6 +9,7 @@ namespace abibas_back.Models
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+        // Список сущностей бд
         public DbSet<UserItem> UserItems { get; set; }
         public DbSet<RefreshTokenItem> RefreshTokenItems { get; set; }
         public DbSet<PasswordResetTokenItem> PasswordResetTokenItems { get; set; }

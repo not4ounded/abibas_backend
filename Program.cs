@@ -16,10 +16,12 @@ namespace abibas_back
     {
         public static async Task Main(string[] args)
         {
+            // создание билдера для настройки и запуска (Kestrel)
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("AppDbContext") ?? throw new InvalidOperationException("Connection string 'AppDbContext' not found.");
+            
+            // Получение разрешенных доменов с AppSettings.json
             var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
-
 
             builder.Services.AddControllers().AddJsonOptions(options =>
             {
